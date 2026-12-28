@@ -861,110 +861,120 @@
       document.getElementById('stat-air-rp').innerText = fmtRp(totRp);
     }
 
-async function saveKwhRecord() {
-const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
-const period = document.getElementById('billing-period').value;
-const awal = parseFloat(document.getElementById('input-awal').value) || 0;
-const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
-const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
-const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
-if (akhir <= awal) return showToast('kWh Akhir harus lebih besar dari kWh Awal!', true);
-const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64, inputBy: currentUser ? 'Input: ' + currentUser.username : '' };
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-btn.disabled = false; btn.innerText = 'Simpan Data kWh'; resetForm(); showToast('Data kWh tersimpan & tabel diperbarui!');
-}
-function resetForm() {
-document.getElementById('input-akhir').value = '';
-document.getElementById('preview-img').classList.add('hidden');
-document.getElementById('preview-placeholder').classList.remove('hidden');
-document.getElementById('ocr-progress-box').classList.add('hidden');
-document.getElementById('ocr-raw-box').classList.add('hidden');
-currentPhotoBase64 = ''; recalcPreview();
-}
-function buildTable(headers, rowsData) {
-const tbl = document.createElement('table');
-const thead = tbl.createTHead().insertRow();
-headers.forEach(function(h) { const th = document.createElement('th'); th.textContent = h; thead.appendChild(th); });
-const tbody = tbl.createTBody();
-rowsData.forEach(function(r) {
-const tr = tbody.insertRow();
-r.forEach(function(cell) { const td = tr.insertCell(); td.innerHTML = cell; });
-});
-return tbl;
-}
-function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' || currentUser.permVerify); }
-async function verifyRow(rowNum, isCorrect, noteText) {
-if (!canUserVerify()) return showToast('Anda tidak memiliki izin verifikasi.', true);
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) {
-document.getElementById('sync-status').innerText = 'Menyimpan verifikasi...';
-await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'VERIFY_KWH', rowNum: rowNum, statusCek: isCorrect ? 'BENAR ✓' : 'SALAH ✗', catatanAdmin: noteText || '' }) });
-await loadFromSheets();
-showToast(isCorrect ? 'Data diverifikasi BENAR ✓' : 'Status SALAH & catatan disimpan!');
-}
-}
-function openRejectBox(rowNum) { document.getElementById('rej-box-' + rowNum).classList.remove('hidden'); document.getElementById('rej-inp-' + rowNum).focus(); }
-function submitRejectBox(rowNum) { verifyRow(rowNum, false, document.getElementById('rej-inp-' + rowNum).value.trim()); }
-function renderKwhTable() {
-const period = document.getElementById('billing-period').value;
-const list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
-let tKwh = 0, tRp = 0, sRp = 0;
-const canVer = canUserVerify();
-const rows = list.map(function(r) {
-if (r.tipeMeter === 'TENANT') { tKwh += r.terpakai; tRp += r.total; } else { sRp += r.total; }
-const foto = r.photoUrl ? 'Drive' : '-';
-let badge = 'Menunggu Cek';
-if (r.statusCek && r.statusCek.indexOf('BENAR') !== -1) badge = 'BENAR ✓';
-if (r.statusCek && r.statusCek.indexOf('SALAH') !== -1) badge = 'SALAH ✗';
-const noteHtml = r.catatanAdmin ? 'Note: ' + r.catatanAdmin + '' : '';
-const btns = canVer ? '✓ Benar✗ SalahSimpan Note' : '';
-return [r.property, '' + r.panelId + '
-' + r.tenant + ' (' + r.tipeMeter + ')', fmtNum(r.awal), '' + fmtNum(r.akhir) + '', r.fkm, fmtNum(r.terpakai), fmtRp(r.jumlah), fmtRp(r.ppej), fmtRp(r.materai), '' + fmtRp(r.total) + '', foto, '' + badge + noteHtml + '' + btns];
-});
-const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Properti', 'Panel / Tenant', 'Awal', 'Akhir', 'FKM', 'Terpakai', 'Jumlah', 'PPEJ', 'Materai', 'Total', 'Foto', 'Verifikasi Admin'], rows));
-document.getElementById('stat-tenant-kwh').innerText = fmtNum(tKwh) + ' kWh';
-document.getElementById('stat-tenant-rp').innerText = fmtRp(tRp);
-document.getElementById('stat-suvitama-rp').innerText = fmtRp(sRp);
-document.getElementById('stat-grand-rp').innerText = fmtRp(tRp + sRp);
-}
-function exportKwhExcel() {
-const period = document.getElementById('billing-period').value;
-const list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
-if (!list.length) return showToast('Belum ada data pada periode ini.', true);
-const ws = XLSX.utils.json_to_sheet(list.map(function(r, i) { return { No: i+1, Properti: r.property, Panel: r.panelId, Tenant: r.tenant, Tipe: r.tipeMeter, Tarif: r.tarif, Awal: r.awal, Akhir: r.akhir, FKM: r.fkm, Terpakai: r.terpakai, Jumlah: Math.round(r.jumlah), PPEJ: Math.round(r.ppej), Materai: r.materai, Total: Math.round(r.total), Status: r.statusCek, Catatan: r.catatanAdmin }; }));
-const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tagihan'); XLSX.writeFile(wb, 'Tagihan_Suvitama_' + period + '.xlsx');
-}
-function editUserAccount(uname) {
-const u = appUsers.find(function(x) { return x.username === uname; }); if (!u) return;
-document.getElementById('adm-form-title').innerText = 'Edit Akun User: ' + u.username;
-document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
-const inpName = document.getElementById('adm-u-name'); inpName.value = u.username; inpName.readOnly = true; inpName.classList.add('bg-slate-100');
-document.getElementById('adm-u-pass').value = u.password; document.getElementById('adm-u-role').value = u.role;
-document.getElementById('adm-p-kwh').checked = u.permKwh; document.getElementById('adm-p-maint').checked = u.permMaint;
-document.getElementById('adm-p-legal').checked = u.permLegal; document.getElementById('adm-p-verify').checked = u.permVerify;
-document.getElementById('btn-save-user').innerText = 'Update Akun User';
-}
-function resetUserForm() {
-document.getElementById('adm-form-title').innerText = 'Buat Akun User Baru';
-document.getElementById('btn-cancel-edit-user').classList.add('hidden');
-const inpName = document.getElementById('adm-u-name'); inpName.value = ''; inpName.readOnly = false; inpName.classList.remove('bg-slate-100');
-document.getElementById('adm-u-pass').value = ''; document.getElementById('adm-u-role').value = 'USER';
-document.getElementById('adm-p-kwh').checked = true; document.getElementById('adm-p-maint').checked = true;
-document.getElementById('adm-p-legal').checked = false; document.getElementById('adm-p-verify').checked = false;
-document.getElementById('btn-save-user').innerText = 'Simpan Akun User';
-}
-async function saveUserAccount() {
-const uname = document.getElementById('adm-u-name').value.trim(), upass = document.getElementById('adm-u-pass').value.trim();
-if (!uname || !upass) return showToast('Isi Username dan Password!', true);
-const payload = { action: 'SAVE_USER', username: uname, password: upass, role: document.getElementById('adm-u-role').value, permKwh: document.getElementById('adm-p-kwh').checked, permMaint: document.getElementById('adm-p-maint').checked, permLegal: document.getElementById('adm-p-legal').checked, permVerify: document.getElementById('adm-p-verify').checked };
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-resetUserForm(); showToast('Akun user ' + uname + ' berhasil disimpan!');
-}
-async function deleteUserAccount(uname) {
+    async function saveKwhRecord() {
+      const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
+      const period = document.getElementById('billing-period').value;
+      const awal = parseFloat(document.getElementById('input-awal').value) || 0;
+      const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
+      const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
+      const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
+      if (akhir <= awal) return showToast('kWh Akhir harus lebih besar dari kWh Awal!', true);
+      const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64, inputBy: currentUser ? 'Input: ' + currentUser.username : '' };
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
+      btn.disabled = false; btn.innerText = 'Simpan Data kWh'; resetForm(); showToast('Data kWh tersimpan & tabel diperbarui!');
+    }
+
+    function resetForm() {
+      document.getElementById('input-akhir').value = '';
+      document.getElementById('preview-img').classList.add('hidden');
+      document.getElementById('preview-placeholder').classList.remove('hidden');
+      document.getElementById('ocr-progress-box').classList.add('hidden');
+      document.getElementById('ocr-raw-box').classList.add('hidden');
+      currentPhotoBase64 = ''; recalcPreview();
+    }
+
+    function buildTable(headers, rowsData) {
+      const tbl = document.createElement('table');
+      const thead = tbl.createTHead().insertRow();
+      headers.forEach(function(h) { const th = document.createElement('th'); th.textContent = h; thead.appendChild(th); });
+      const tbody = tbl.createTBody();
+      rowsData.forEach(function(r) {
+        const tr = tbody.insertRow();
+        r.forEach(function(cell) { const td = tr.insertCell(); td.innerHTML = cell; });
+      });
+      return tbl;
+    }
+
+    function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' || currentUser.permVerify); }
+
+    async function verifyRow(rowNum, isCorrect, noteText) {
+      if (!canUserVerify()) return showToast('Anda tidak memiliki izin verifikasi.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        document.getElementById('sync-status').innerText = 'Menyimpan verifikasi...';
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'VERIFY_KWH', rowNum: rowNum, statusCek: isCorrect ? 'BENAR ✓' : 'SALAH ✗', catatanAdmin: noteText || '' }) });
+        await loadFromSheets();
+        showToast(isCorrect ? 'Data diverifikasi BENAR ✓' : 'Status SALAH & catatan disimpan!');
+      }
+    }
+
+    function openRejectBox(rowNum) { document.getElementById('rej-box-' + rowNum).classList.remove('hidden'); document.getElementById('rej-inp-' + rowNum).focus(); }
+    function submitRejectBox(rowNum) { verifyRow(rowNum, false, document.getElementById('rej-inp-' + rowNum).value.trim()); }
+
+    function renderKwhTable() {
+      const period = document.getElementById('billing-period').value;
+      const list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
+      let tKwh = 0, tRp = 0, sRp = 0;
+      const canVer = canUserVerify();
+      const rows = list.map(function(r) {
+        if (r.tipeMeter === 'TENANT') { tKwh += r.terpakai; tRp += r.total; } else { sRp += r.total; }
+        const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Drive</a>' : '-';
+        let badge = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">Menunggu Cek</span>';
+        if (r.statusCek && r.statusCek.indexOf('BENAR') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">BENAR ✓</span>';
+        if (r.statusCek && r.statusCek.indexOf('SALAH') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[11px]">SALAH ✗</span>';
+        const noteHtml = r.catatanAdmin ? '<div class="text-[11px] text-rose-600 mt-1">Note: ' + r.catatanAdmin + '</div>' : '';
+        const btns = canVer ? '<div class="flex gap-1 mt-1"><button onclick="verifyRow(' + r.rowNum + ',true,\'\')" class="px-2 py-0.5 bg-emerald-600 text-white rounded text-[10px]">✓ Benar</button><button onclick="openRejectBox(' + r.rowNum + ')" class="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px]">✗ Salah</button></div><div id="rej-box-' + r.rowNum + '" class="hidden mt-1.5 space-y-1"><input type="text" id="rej-inp-' + r.rowNum + '" placeholder="Catatan salah..." class="w-full border rounded px-1.5 py-1 text-[11px]" /><button onclick="submitRejectBox(' + r.rowNum + ')" class="bg-slate-900 text-white px-2 py-0.5 rounded text-[10px]">Simpan Note</button></div>' : '';
+        return [r.property, '<b>' + r.panelId + '</b><br>' + r.tenant + ' (' + r.tipeMeter + ')', fmtNum(r.awal), '<b>' + fmtNum(r.akhir) + '</b>', r.fkm, fmtNum(r.terpakai), fmtRp(r.jumlah), fmtRp(r.ppej), fmtRp(r.materai), '<b>' + fmtRp(r.total) + '</b>', foto, '<div>' + badge + noteHtml + '</div>' + btns];
+      });
+      const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Properti', 'Panel / Tenant', 'Awal', 'Akhir', 'FKM', 'Terpakai', 'Jumlah', 'PPEJ', 'Materai', 'Total', 'Foto', 'Verifikasi Admin'], rows));
+      document.getElementById('stat-tenant-kwh').innerText = fmtNum(tKwh) + ' kWh';
+      document.getElementById('stat-tenant-rp').innerText = fmtRp(tRp);
+      document.getElementById('stat-suvitama-rp').innerText = fmtRp(sRp);
+      document.getElementById('stat-grand-rp').innerText = fmtRp(tRp + sRp);
+    }
+
+    function exportKwhExcel() {
+      const period = document.getElementById('billing-period').value;
+      const list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
+      if (!list.length) return showToast('Belum ada data pada periode ini.', true);
+      const ws = XLSX.utils.json_to_sheet(list.map(function(r, i) { return { No: i+1, Properti: r.property, Panel: r.panelId, Tenant: r.tenant, Tipe: r.tipeMeter, Tarif: r.tarif, Awal: r.awal, Akhir: r.akhir, FKM: r.fkm, Terpakai: r.terpakai, Jumlah: Math.round(r.jumlah), PPEJ: Math.round(r.ppej), Materai: r.materai, Total: Math.round(r.total), Status: r.statusCek, Catatan: r.catatanAdmin }; }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tagihan'); XLSX.writeFile(wb, 'Tagihan_Suvitama_' + period + '.xlsx');
+    }
+
+    function editUserAccount(uname) {
+      const u = appUsers.find(function(x) { return x.username === uname; }); if (!u) return;
+      document.getElementById('adm-form-title').innerText = 'Edit Akun User: ' + u.username;
+      document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
+      const inpName = document.getElementById('adm-u-name'); inpName.value = u.username; inpName.readOnly = true; inpName.classList.add('bg-slate-100');
+      document.getElementById('adm-u-pass').value = u.password; document.getElementById('adm-u-role').value = u.role;
+      document.getElementById('adm-p-kwh').checked = u.permKwh; document.getElementById('adm-p-maint').checked = u.permMaint;
+      document.getElementById('adm-p-legal').checked = u.permLegal; document.getElementById('adm-p-verify').checked = u.permVerify;
+      document.getElementById('btn-save-user').innerText = 'Update Akun User';
+    }
+
+    function resetUserForm() {
+      document.getElementById('adm-form-title').innerText = 'Buat Akun User Baru';
+      document.getElementById('btn-cancel-edit-user').classList.add('hidden');
+      const inpName = document.getElementById('adm-u-name'); inpName.value = ''; inpName.readOnly = false; inpName.classList.remove('bg-slate-100');
+      document.getElementById('adm-u-pass').value = ''; document.getElementById('adm-u-role').value = 'USER';
+      document.getElementById('adm-p-kwh').checked = true; document.getElementById('adm-p-maint').checked = true;
+      document.getElementById('adm-p-legal').checked = false; document.getElementById('adm-p-verify').checked = false;
+      document.getElementById('btn-save-user').innerText = 'Simpan Akun User';
+    }
+
+    async function saveUserAccount() {
+      const uname = document.getElementById('adm-u-name').value.trim(), upass = document.getElementById('adm-u-pass').value.trim();
+      if (!uname || !upass) return showToast('Isi Username dan Password!', true);
+      const payload = { action: 'SAVE_USER', username: uname, password: upass, role: document.getElementById('adm-u-role').value, permKwh: document.getElementById('adm-p-kwh').checked, permMaint: document.getElementById('adm-p-maint').checked, permLegal: document.getElementById('adm-p-legal').checked, permVerify: document.getElementById('adm-p-verify').checked };
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
+      resetUserForm(); showToast('Akun user ' + uname + ' berhasil disimpan!');
+    }
+
+    async function deleteUserAccount(uname) {
 const url = localStorage.getItem('suvitama_gas_url');
 if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) }); await loadFromSheets(); }
 showToast('User ' + uname + ' telah dihapus.');
@@ -979,109 +989,136 @@ return ['' + u.username + '', u.password, u.role, izin || '-', btnEdit + btnDel]
 const box = document.getElementById('users-table-container'); box.innerHTML = '';
 box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'Aksi'], rows));
 }
-function updateTenantOptions() {
-const prop = document.getElementById('mnt-prop').value;
-const list = TENANT_BY_PROP[prop] || ['Gedung Utama'];
-document.getElementById('mnt-tenant').innerHTML = list.map(function(t) { return '' + t + ''; }).join('') + '+ Tambah Tenant / Area Baru...';
-onTenantSelectChange();
-}
-function onTenantSelectChange() { document.getElementById('mnt-tenant-custom').classList.toggle('hidden', document.getElementById('mnt-tenant').value !== 'CUSTOM'); }
-function renderJobTypeOptions() {
-document.getElementById('mnt-type').innerHTML = jobTypes.map(function(j) { return '' + j + ''; }).join('') + '+ Tambah Jenis Pekerjaan Baru...';
-onJobTypeSelectChange();
-}
-function onJobTypeSelectChange() {
-const isCustom = document.getElementById('mnt-type').value === 'CUSTOM';
-const box = document.getElementById('add-job-box'); box.classList.toggle('hidden', !isCustom);
-if (isCustom) document.getElementById('new-job-input').focus();
-}
-function saveNewJobType() {
-const inp = document.getElementById('new-job-input'), baru = inp.value.trim();
-if (!baru) return showToast('Ketik nama jenis pekerjaan terlebih dahulu.', true);
-if (jobTypes.indexOf(baru) === -1) { jobTypes.push(baru); localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes)); }
-renderJobTypeOptions(); document.getElementById('mnt-type').value = baru; inp.value = '';
-document.getElementById('add-job-box').classList.add('hidden'); showToast('Jenis pekerjaan "' + baru + '" ditambahkan!');
-}
-function handleWorkPhoto(ev, jenis) {
-const file = ev.target.files[0]; if (!file) return;
-compressImageToBase64(file, function(b64) { if (jenis === 'sebelum') fotoSebelumBase64 = b64; else fotoSesudahBase64 = b64; });
-}
-async function addMaintItem() {
-const tStart = document.getElementById('mnt-start').value, tCreated = document.getElementById('mnt-created').value, tEnd = document.getElementById('mnt-end').value;
-if (!tStart) return showToast('Pilih Tanggal Pengerjaan.', true);
-if (!fotoSebelumBase64) return showToast('Foto Sebelum wajib diunggah!', true);
-if (tEnd && !fotoSesudahBase64) return showToast('Foto Sesudah wajib diunggah jika mengisi Tanggal Selesai!', true);
-const selT = document.getElementById('mnt-tenant').value;
-const tenantName = selT === 'CUSTOM' ? document.getElementById('mnt-tenant-custom').value.trim() : selT;
-if (!tenantName) return showToast('Pilih atau ketik nama Tenant / Area.', true);
-const t = document.getElementById('mnt-type').value;
-if (!t || t === 'CUSTOM') return showToast('Pilih atau simpan Jenis Pekerjaan.', true);
-const n = document.getElementById('mnt-note').value.trim();
-const label = n ? t + ' (' + n + ')' : t;
-const btn = document.getElementById('btn-save-maint'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) {
-await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('mnt-prop').value, tenant: tenantName, type: label, cycle: 'MAINTENANCE', due: tStart, tglDibuat: tCreated, tglSelesai: tEnd, fotoSebelumBase64: fotoSebelumBase64, fotoSesudahBase64: fotoSesudahBase64 }) });
-await loadFromSheets();
-}
-btn.disabled = false; btn.innerText = '+ Buat Jadwal Pekerjaan';
-document.getElementById('mnt-note').value = ''; document.getElementById('mnt-end').value = '';
-document.getElementById('mnt-foto-sebelum').value = ''; document.getElementById('mnt-foto-sesudah').value = '';
-fotoSebelumBase64 = ''; fotoSesudahBase64 = ''; showToast('Jadwal pekerjaan berhasil dibuat!');
-}
-function completeWorkPrompt(rowNum) {
-const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-inp.onchange = function(ev) {
-const file = ev.target.files[0]; if (!file) return;
-compressImageToBase64(file, async function(b64) {
-const tglSelesai = new Date().toISOString().split('T')[0];
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) {
-await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'COMPLETE_WORK', rowNum: rowNum, tglSelesai: tglSelesai, fotoSesudahBase64: b64 }) });
-await loadFromSheets(); showToast('Pekerjaan selesai & Foto Sesudah tersimpan!');
-}
-});
-};
-inp.click();
-}
-function renderMaintCalendar() {
-const ym = document.getElementById('maint-cal-month').value || '2027-01';
-const parts = ym.split('-'), year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
-const firstDay = new Date(year, month - 1, 1).getDay(), daysInMonth = new Date(year, month, 0).getDate();
-const allMaint = legalItems.filter(function(i) { return i.cycle === 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
-let gridHtml = '';
-for (let b = 0; b < firstDay; b++) gridHtml += '';
-for (let day = 1; day <= daysInMonth; day++) {
-const dStr = ym + '-' + (day < 10 ? '0' + day : day);
-const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
-let evHtml = '';
-dayEvents.forEach(function(ev) {
-const isDone = ev.statusKerja && ev.statusKerja.indexOf('Selesai') !== -1;
-const clr = isDone ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-800 border border-blue-200';
-evHtml += '' + ev.property + ': ' + ev.type + '';
-});
-gridHtml += '' + day + '' + evHtml + '';
-}
-document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
-const canDel = canUserVerify();
-const rows = allMaint.map(function(i) {
-const f1 = i.fotoSebelum ? 'Sebelum' : '-';
-const f2 = i.fotoSesudah ? 'Sesudah' : '+ Upload Sesudah';
-const st = (i.statusKerja && i.statusKerja.indexOf('Selesai') !== -1) ? 'Selesai ✓' : 'Proses';
-const delBtn = canDel ? 'Hapus' : '';
-return [i.property, i.tenant || '-', '' + i.type + '', String(i.tglDibuat || '-').substring(0, 10), '' + String(i.due).substring(0, 10) + '', String(i.tglSelesai || '-').substring(0, 10), f1 + ' | ' + f2, st + delBtn];
-});
-const box = document.getElementById('maint-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Properti', 'Tenant / Area', 'Jenis Pekerjaan', 'Tgl Dibuat', 'Tgl Pengerjaan', 'Tgl Selesai', 'Foto Sebelum & Sesudah', 'Status / Aksi'], rows));
-}
-async function addLegalItem() {
-const parts = document.getElementById('leg-type').value.split('|'), dueYm = document.getElementById('leg-due').value;
-if (!dueYm) return showToast('Pilih bulan jatuh tempo.', true);
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm }) }); await loadFromSheets(); }
-showToast('Jadwal perizinan ditambahkan!');
-}
-async function deleteLegalItem(id) {
+          const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) }); await loadFromSheets(); }
+      showToast('User ' + uname + ' telah dihapus.');
+    }
+
+    function renderUsersTable() {
+      const rows = appUsers.map(function(u) {
+        const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : ''].filter(Boolean).join(', ');
+        const btnEdit = '<button onclick="editUserAccount(\'' + u.username + '\')" class="text-blue-600 underline font-semibold mr-2">Edit</button>';
+        const btnDel = u.username === 'admin' ? '' : '<button onclick="deleteUserAccount(\'' + u.username + '\')" class="text-rose-600 underline">Hapus</button>';
+        return ['<b>' + u.username + '</b>', u.password, u.role, izin || '-', btnEdit + btnDel];
+      });
+      const box = document.getElementById('users-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'Aksi'], rows));
+    }
+
+    function updateTenantOptions() {
+      const prop = document.getElementById('mnt-prop').value;
+      const list = TENANT_BY_PROP[prop] || ['Gedung Utama'];
+      document.getElementById('mnt-tenant').innerHTML = list.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Tenant / Area Baru...</option>';
+      onTenantSelectChange();
+    }
+
+    function onTenantSelectChange() { document.getElementById('mnt-tenant-custom').classList.toggle('hidden', document.getElementById('mnt-tenant').value !== '__CUSTOM__'); }
+
+    function renderJobTypeOptions() {
+      document.getElementById('mnt-type').innerHTML = jobTypes.map(function(j) { return '<option value="' + j + '">' + j + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Jenis Pekerjaan Baru...</option>';
+      onJobTypeSelectChange();
+    }
+
+    function onJobTypeSelectChange() {
+      const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
+      const box = document.getElementById('add-job-box'); box.classList.toggle('hidden', !isCustom);
+      if (isCustom) document.getElementById('new-job-input').focus();
+    }
+
+    function saveNewJobType() {
+      const inp = document.getElementById('new-job-input'), baru = inp.value.trim();
+      if (!baru) return showToast('Ketik nama jenis pekerjaan terlebih dahulu.', true);
+      if (jobTypes.indexOf(baru) === -1) { jobTypes.push(baru); localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes)); }
+      renderJobTypeOptions(); document.getElementById('mnt-type').value = baru; inp.value = '';
+      document.getElementById('add-job-box').classList.add('hidden'); showToast('Jenis pekerjaan "' + baru + '" ditambahkan!');
+    }
+
+    function handleWorkPhoto(ev, jenis) {
+      const file = ev.target.files[0]; if (!file) return;
+      compressImageToBase64(file, function(b64) { if (jenis === 'sebelum') fotoSebelumBase64 = b64; else fotoSesudahBase64 = b64; });
+    }
+
+    async function addMaintItem() {
+      const tStart = document.getElementById('mnt-start').value, tCreated = document.getElementById('mnt-created').value, tEnd = document.getElementById('mnt-end').value;
+      if (!tStart) return showToast('Pilih Tanggal Pengerjaan.', true);
+      if (!fotoSebelumBase64) return showToast('Foto Sebelum wajib diunggah!', true);
+      if (tEnd && !fotoSesudahBase64) return showToast('Foto Sesudah wajib diunggah jika mengisi Tanggal Selesai!', true);
+      const selT = document.getElementById('mnt-tenant').value;
+      const tenantName = selT === '__CUSTOM__' ? document.getElementById('mnt-tenant-custom').value.trim() : selT;
+      if (!tenantName) return showToast('Pilih atau ketik nama Tenant / Area.', true);
+      const t = document.getElementById('mnt-type').value;
+      if (!t || t === '__CUSTOM__') return showToast('Pilih atau simpan Jenis Pekerjaan.', true);
+      const n = document.getElementById('mnt-note').value.trim();
+      const label = n ? t + ' (' + n + ')' : t;
+      const btn = document.getElementById('btn-save-maint'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('mnt-prop').value, tenant: tenantName, type: label, cycle: 'MAINTENANCE', due: tStart, tglDibuat: tCreated, tglSelesai: tEnd, fotoSebelumBase64: fotoSebelumBase64, fotoSesudahBase64: fotoSesudahBase64 }) });
+        await loadFromSheets();
+      }
+      btn.disabled = false; btn.innerText = '+ Buat Jadwal Pekerjaan';
+      document.getElementById('mnt-note').value = ''; document.getElementById('mnt-end').value = '';
+      document.getElementById('mnt-foto-sebelum').value = ''; document.getElementById('mnt-foto-sesudah').value = '';
+      fotoSebelumBase64 = ''; fotoSesudahBase64 = ''; showToast('Jadwal pekerjaan berhasil dibuat!');
+    }
+
+    function completeWorkPrompt(rowNum) {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = function(ev) {
+        const file = ev.target.files[0]; if (!file) return;
+        compressImageToBase64(file, async function(b64) {
+          const tglSelesai = new Date().toISOString().split('T')[0];
+          const url = localStorage.getItem('suvitama_gas_url');
+          if (url) {
+            await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'COMPLETE_WORK', rowNum: rowNum, tglSelesai: tglSelesai, fotoSesudahBase64: b64 }) });
+            await loadFromSheets(); showToast('Pekerjaan selesai & Foto Sesudah tersimpan!');
+          }
+        });
+      };
+      inp.click();
+    }
+
+    function renderMaintCalendar() {
+      const ym = document.getElementById('maint-cal-month').value || '2027-01';
+      const parts = ym.split('-'), year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
+      const firstDay = new Date(year, month - 1, 1).getDay(), daysInMonth = new Date(year, month, 0).getDate();
+      const allMaint = legalItems.filter(function(i) { return i.cycle === 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
+      let gridHtml = '';
+      for (let b = 0; b < firstDay; b++) gridHtml += '<div class="border border-slate-100 rounded-xl p-2 bg-slate-50/70 min-h-[75px]"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = ym + '-' + (day < 10 ? '0' + day : day);
+        const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
+        let evHtml = '';
+        dayEvents.forEach(function(ev) {
+          const isDone = ev.statusKerja && ev.statusKerja.indexOf('Selesai') !== -1;
+          const clr = isDone ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-800 border border-blue-200';
+          evHtml += '<div class="mt-1 px-1.5 py-0.5 rounded-md ' + clr + ' text-[10px] font-semibold leading-tight">' + ev.property + ': ' + ev.type + '</div>';
+        });
+        gridHtml += '<div class="border border-slate-200/80 rounded-xl p-1.5 bg-white min-h-[75px]"><span class="text-xs font-bold text-slate-700">' + day + '</span>' + evHtml + '</div>';
+      }
+      document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
+
+      const canDel = canUserVerify();
+      const rows = allMaint.map(function(i) {
+        const f1 = i.fotoSebelum ? '<a href="' + i.fotoSebelum + '" target="_blank" class="text-blue-600 underline font-semibold">Sebelum</a>' : '-';
+        const f2 = i.fotoSesudah ? '<a href="' + i.fotoSesudah + '" target="_blank" class="text-emerald-600 underline font-semibold">Sesudah</a>' : '<button onclick="completeWorkPrompt(' + i.rowNum + ')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded text-[10px] font-bold">+ Upload Sesudah</button>';
+        const st = (i.statusKerja && i.statusKerja.indexOf('Selesai') !== -1) ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Selesai ✓</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">Proses</span>';
+        const delBtn = canDel ? '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline ml-2">Hapus</button>' : '';
+        return [i.property, i.tenant || '-', '<b>' + i.type + '</b>', String(i.tglDibuat || '-').substring(0, 10), '<b>' + String(i.due).substring(0, 10) + '</b>', String(i.tglSelesai || '-').substring(0, 10), f1 + ' | ' + f2, st + delBtn];
+      });
+      const box = document.getElementById('maint-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Properti', 'Tenant / Area', 'Jenis Pekerjaan', 'Tgl Dibuat', 'Tgl Pengerjaan', 'Tgl Selesai', 'Foto Sebelum & Sesudah', 'Status / Aksi'], rows));
+    }
+
+    async function addLegalItem() {
+      const parts = document.getElementById('leg-type').value.split('|'), dueYm = document.getElementById('leg-due').value;
+      if (!dueYm) return showToast('Pilih bulan jatuh tempo.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm }) }); await loadFromSheets(); }
+      showToast('Jadwal perizinan ditambahkan!');
+    }
+
+    async function deleteLegalItem(id) {
 if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
 const url = localStorage.getItem('suvitama_gas_url');
 if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
