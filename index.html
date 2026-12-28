@@ -525,27 +525,7 @@
     }
 
         function onJobTypeSelectChange() {
-      const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
-      const box = document.getElementById('add-job-box');
-      box.classList.toggle('hidden', !isCustom);
-      if (isCustom) document.getElementById('new-job-input').focus();
-    }
-
-    function saveNewJobType() {
-      const inp = document.getElementById('new-job-input');
-      const baru = inp.value.trim();
-      if (!baru) return showToast('Ketik nama jenis pekerjaan terlebih dahulu.', true);
-      if (jobTypes.indexOf(baru) === -1) {
-        jobTypes.push(baru);
-        localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes));
-      }
-      renderJobTypeOptions();
-      document.getElementById('mnt-type').value = baru;
-      inp.value = '';
-      document.getElementById('add-job-box').classList.add('hidden');
-      showToast('Jenis pekerjaan "' + baru + '" ditambahkan!');
-    }
-
+      
           const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
       const box = document.getElementById('add-job-box');
       box.classList.toggle('hidden', !isCustom);
