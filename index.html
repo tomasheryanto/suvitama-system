@@ -174,7 +174,6 @@
           <div id="daily-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <!-- FORM BUAT JADWAL PEKERJAAN -->
         <div class="bg-white p-5 rounded-xl border space-y-4">
           <h3 class="font-bold text-sm">Buat Jadwal Pekerjaan Baru</h3>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -196,7 +195,7 @@
               <label class="block text-xs font-semibold mb-1">Jenis Pekerjaan</label>
               <div class="flex gap-1.5">
                 <select id="mnt-type" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
-                <button type="button" onclick="addCustomJobType()" class="px-2.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold" title="Tambah Jenis Pekerjaan Baru">+</button>
+                <button type="button" onclick="addCustomJobType()" class="px-2.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold">+</button>
               </div>
             </div>
             <div>
@@ -256,7 +255,7 @@
         <div id="legal-table-container" class="bg-white rounded-xl border overflow-x-auto"></div>
       </section>
 
-      <!-- TAB 4: MODUL ADMIN (BUAT USER & HAK AKSES) -->
+      <!-- TAB 4: MODUL ADMIN -->
       <section id="view-admin" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-7 bg-white p-6 rounded-xl border space-y-4">
@@ -269,171 +268,6 @@
                 <select id="adm-u-role" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
                   <option value="USER">USER / TEKNISI</option>
                   <option value="ADMIN">ADMIN</option>
-                                  </select>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-4 text-xs pt-1">
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-kwh" checked /> Pencatatan kWh</label>
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-maint" checked /> Jadwal Pekerjaan</label>
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-legal" /> Jadwal Perizinan</label>
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-verify" /> Verifikasi &amp; Hapus</label>
-            </div>
-            <button onclick="saveUserAccount()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan Akun User</button>
-            <div id="users-table-container" class="pt-3 border-t overflow-x-auto"></div>
-          </div>
-
-          <div class="lg:col-span-5 bg-white p-6 rounded-xl border space-y-3 h-fit">
-            <h2 class="font-bold text-sm">Koneksi Google Apps Script</h2>
-            <input type="url" id="gas-url" class="w-full border rounded-lg px-3 py-2 text-sm" />
-            <button onclick="saveGasUrl()" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan &amp; Hubungkan</button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    const ALL_PROPERTIES = ['ALL', 'ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'];
-    const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-
-    const TENANT_BY_PROP = {
-      'ARTHA SAMMARSA': ['Erlimpex', 'Bias', 'Nala', 'Suvitama / Gedung', 'Area Umum / Parkir'],
-      'GAHARU': ['Gedung Gaharu / Utama', 'Area Parkir & Taman', 'Utility / M&E'],
-      'KARTIKA': ['Gedung Kartika / Utama', 'Area Parkir & Taman', 'Utility / M&E'],
-      'PERMATA': ['Gedung Permata / Utama', 'Area Parkir & Taman', 'Utility / M&E']
-    };
-
-    let jobTypes = JSON.parse(localStorage.getItem('suvitama_job_types')) || [
-      'Visit Maintenance Rutin', 'Service AC / M&E', 'Maintenance Lift / Genset',
-      'Pembersihan Ground Tank / Roof Tank', 'Kunjungan Perbaikan / Sipil'
-    ];
-
-    let masterPanels = [
-      { panelId: 'DP B1', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '39200636546', tarif: 1644.52, fkm: 1, kwhTerakhir: 3513, materai: 10000, tipeMeter: 'SUVITAMA' },
-      { panelId: 'Lantai 1 Nala', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '3922090429', tarif: 1644.52, fkm: 16, kwhTerakhir: 4285.26, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Lantai 1 tenant 1', property: 'ARTHA SAMMARSA', tenant: 'KOSONG', noMeteran: '3922100442', tarif: 1644.52, fkm: 10, kwhTerakhir: 449.18, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Nala Storage dan lab', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '-', tarif: 1444.70, fkm: 1, kwhTerakhir: 86876.6, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Lantai 3 Erlimpex', property: 'ARTHA SAMMARSA', tenant: 'Erlimpex', noMeteran: '3922090443', tarif: 1644.52, fkm: 40, kwhTerakhir: 3408.89, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Lantai 4 Bias', property: 'ARTHA SAMMARSA', tenant: 'Bias', noMeteran: '3922090423', tarif: 1644.52, fkm: 40, kwhTerakhir: 6113.53, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Roof / lift', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '3922090432', tarif: 1644.52, fkm: 10, kwhTerakhir: 1399.7, materai: 10000, tipeMeter: 'SUVITAMA' }
-    ];
-
-    let appUsers = [{ username: 'admin', password: '1234', role: 'ADMIN', permKwh: true, permMaint: true, permLegal: true, permVerify: true }];
-    let currentUser = null, kwhLogs = [], legalItems = [], currentProperty = 'ALL', currentPhotoBase64 = '';
-    let fotoSebelumBase64 = '', fotoSesudahBase64 = '';
-
-    function getDefaultGasUrl() {
-      var p = String.fromCharCode(104,116,116,112,115,58,47,47);
-      var host = ['script', 'google', 'com'].join('.');
-      return p + host + '/macros/s/AKfycbyV__2RxRLYIFk8t_bym-9apiTWx-fZQKgRX51_v2-Um9zx7M8VZuf4XBm8NmJgCWzWbQ/exec';
-    }
-
-    window.onload = async function() {
-      const savedUrl = localStorage.getItem('suvitama_gas_url') || getDefaultGasUrl();
-      localStorage.setItem('suvitama_gas_url', savedUrl);
-      document.getElementById('gas-url').value = savedUrl;
-
-      const todayStr = new Date().toISOString().split('T')[0];
-      document.getElementById('mnt-created').value = todayStr;
-      document.getElementById('mnt-start').value = todayStr;
-
-      renderJobTypeOptions();
-      updateTenantOptions();
-      await loadFromSheets();
-
-      const savedSession = JSON.parse(localStorage.getItem('suvitama_session') || 'null');
-      if (savedSession) {
-        const valid = appUsers.find(function(u) { return u.username === savedSession.username && u.password === savedSession.password; });
-        if (valid) activateSession(valid);
-      }
-      setInterval(function() { if (currentUser && !document.getElementById('input-akhir').value) loadFromSheets(); }, 15000);
-    };
-
-    function doLogin() {
-      const u = document.getElementById('login-user').value.trim();
-      const p = document.getElementById('login-pass').value.trim();
-      const found = appUsers.find(function(x) { return x.username.toLowerCase() === u.toLowerCase() && x.password === p; });
-      if (!found) return alert('Username atau Password salah!');
-      localStorage.setItem('suvitama_session', JSON.stringify(found));
-      activateSession(found);
-    }
-
-    function doLogout() {
-      localStorage.removeItem('suvitama_session');
-      currentUser = null;
-      document.getElementById('app-wrapper').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-    }
-
-    function activateSession(user) {
-      currentUser = user;
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-wrapper').classList.remove('hidden');
-      const isAdm = user.role === 'ADMIN';
-      document.getElementById('user-badge').innerText = user.username.toUpperCase() + ' (' + user.role + ')';
-      document.getElementById('tab-kwh').classList.toggle('hidden', !isAdm && !user.permKwh);
-      document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !user.permMaint);
-      document.getElementById('tab-legal').classList.toggle('hidden', !isAdm && !user.permLegal);
-      document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
-
-      if (isAdm || user.permKwh) switchTab('kwh');
-      else if (user.permMaint) switchTab('maint');
-      else if (user.permLegal) switchTab('legal');
-      initUI();
-    }
-
-    async function saveUserAccount() {
-      const uname = document.getElementById('adm-u-name').value.trim();
-      const upass = document.getElementById('adm-u-pass').value.trim();
-      if (!uname || !upass) return alert('Isi Username dan Password!');
-      const payload = {
-        action: 'SAVE_USER', username: uname, password: upass,
-        role: document.getElementById('adm-u-role').value,
-        permKwh: document.getElementById('adm-p-kwh').checked,
-        permMaint: document.getElementById('adm-p-maint').checked,
-        permLegal: document.getElementById('adm-p-legal').checked,
-        permVerify: document.getElementById('adm-p-verify').checked
-      };
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-      document.getElementById('adm-u-name').value = ''; document.getElementById('adm-u-pass').value = '';
-      alert('Akun user tersimpan!');
-    }
-
-    async function deleteUserAccount(uname) {
-      if (!confirm('Hapus user ' + uname + '?')) return;
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) }); await loadFromSheets(); }
-    }
-
-    function renderUsersTable() {
-      const rows = appUsers.map(function(u) {
-        const izin = [u.permKwh ? 'kWh' : '', u.permMaint ? 'Pekerjaan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : ''].filter(Boolean).join(', ');
-        const aksi = u.username === 'admin' ? '-' : '<button onclick="deleteUserAccount(\'' + u.username + '\')" class="text-rose-600 underline">Hapus</button>';
-        return ['<b>' + u.username + '</b>', u.password, u.role, izin || '-', aksi];
-      });
-      const box = document.getElementById('users-table-container'); box.innerHTML = '';
-      box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'Aksi'], rows));
-    }
-
-    function updateTenantOptions() {
-      const prop = document.getElementById('mnt-prop').value;
-      const list = TENANT_BY_PROP[prop] || ['Gedung Utama'];
-      document.getElementById('mnt-tenant').innerHTML = list.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Tenant / Area Baru...</option>';
-      onTenantSelectChange();
-    }
-
-    function onTenantSelectChange() {
-      document.getElementById('mnt-tenant-custom').classList.toggle('hidden', document.getElementById('mnt-tenant').value !== '__CUSTOM__');
-    }
-
-    function renderJobTypeOptions() {
-      document.getElementById('mnt-type').innerHTML = jobTypes.map(function(j) { return '<option value="' + j + '">' + j + '</option>'; }).join('');
-    }
-
-    function addCustomJobType() {
-      const baru = prompt('Masukkan nama Jenis Pekerjaan baru:');
-      if (!baru || !baru.trim()) return;
                 </select>
               </div>
             </div>
@@ -601,7 +435,10 @@
       if (!baru || !baru.trim()) return;
       jobTypes.push(baru.trim());
       localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes));
-      renderJobTypeOptions();
+renderJobTypeOptions();
+document.getElementById('mnt-type').value = baru.trim();
+}
+          renderJobTypeOptions();
       document.getElementById('mnt-type').value = baru.trim();
     }
 
