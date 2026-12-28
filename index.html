@@ -9,7 +9,6 @@
       var p = String.fromCharCode(104,116,116,112,115,58,47,47);
       var libs = [
         p + 'cdn' + '.tailwindcss.com',
-        p + 'cdn' + '.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
         p + 'cdn' + '.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
       ];
       libs.forEach(function(src) {
@@ -24,13 +23,13 @@
     .tab-active { border-bottom: 3px solid #0f172a; color: #0f172a; font-weight: 700; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
     th { background: #f1f5f9; padding: 10px; font-weight: 600; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; }
-    td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
   </style>
 </head>
 <body class="text-slate-800">
 
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 class="font-bold text-lg">PT SUVITAMA</h1>
         <p id="sync-status" class="text-xs text-slate-300">Menghubungkan...</p>
@@ -38,7 +37,7 @@
       <div id="property-filter-bar" class="flex flex-wrap gap-1.5 bg-slate-800 p-1 rounded-lg text-xs"></div>
     </div>
     <div class="bg-white border-b text-slate-600">
-      <div class="max-w-6xl mx-auto px-4 flex gap-6 text-sm">
+      <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm">
         <button onclick="switchTab('kwh')" id="tab-kwh" class="py-3 tab-active">Pencatatan kWh</button>
         <button onclick="switchTab('legal')" id="tab-legal" class="py-3">Jadwal Perizinan</button>
         <button onclick="switchTab('config')" id="tab-config" class="py-3">Koneksi Sheets</button>
@@ -46,7 +45,7 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
     <!-- TAB 1: KWH -->
     <section id="view-kwh" class="space-y-6">
@@ -60,7 +59,7 @@
           <p id="stat-tenant-rp" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border">
-          <p class="text-xs text-slate-500">Beban Suvitama</p>
+          <p class="text-xs text-slate-500">Beban Suvitama (B1 &amp; Roof)</p>
           <p id="stat-suvitama-rp" class="text-xl font-bold text-amber-600 mt-1">Rp 0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border space-y-2">
@@ -163,7 +162,6 @@
         <div class="bg-white p-4 rounded-xl border-l-4 border-emerald-500"><p class="text-xs text-slate-500">Aman (&gt;90 Hari)</p><p id="legal-safe-count" class="text-2xl font-bold text-emerald-600">0</p></div>
       </div>
       <div class="bg-white p-4 rounded-xl border grid grid-cols-1 md:grid-cols-5 gap-3">
-
         <input type="text" id="leg-prop" value="ARTHA SAMMARSA" class="border rounded-lg px-3 py-2 text-sm" />
         <input type="text" id="leg-tenant" placeholder="Tenant / Objek" class="border rounded-lg px-3 py-2 text-sm" />
         <select id="leg-type" class="border rounded-lg px-3 py-2 text-sm">
@@ -187,7 +185,7 @@
     </section>
   </main>
 
-    <script>
+  <script>
     let masterPanels = [
       { panelId: 'DP B1', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '39200636546', tarif: 1644.52, fkm: 1, kwhTerakhir: 3513, materai: 10000, tipeMeter: 'SUVITAMA' },
       { panelId: 'Lantai 1 Nala', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '3922090429', tarif: 1644.52, fkm: 16, kwhTerakhir: 4285.26, materai: 10000, tipeMeter: 'TENANT' },
@@ -329,27 +327,25 @@
     async function saveKwhRecord() {
       const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
       const period = document.getElementById('billing-period').value;
-      const awal = parseFloat(document.getElementById('input-awal').value) || 0;
-      const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
-      const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
-      const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
-      if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
-      const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-      const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-      btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan & tabel diperbarui!');
-    }
-
-    function resetForm() {
-      document.getElementById('input-akhir').value = '';
-      document.getElementById('preview-img').classList.add('hidden');
-      document.getElementById('preview-placeholder').classList.remove('hidden');
-      document.getElementById('ocr-progress-box').classList.add('hidden');
-      document.getElementById('ocr-raw-box').classList.add('hidden');
-      currentPhotoBase64 = ''; recalcPreview();
-    }
-
+const awal = parseFloat(document.getElementById('input-awal').value) || 0;
+const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
+const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
+const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
+if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
+const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
+const url = localStorage.getItem('suvitama_gas_url');
+if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
+btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan & tabel diperbarui!');
+}
+function resetForm() {
+document.getElementById('input-akhir').value = '';
+document.getElementById('preview-img').classList.add('hidden');
+document.getElementById('preview-placeholder').classList.remove('hidden');
+document.getElementById('ocr-progress-box').classList.add('hidden');
+document.getElementById('ocr-raw-box').classList.add('hidden');
+currentPhotoBase64 = ''; recalcPreview();
+}
 function buildTable(headers, rowsData) {
 const tbl = document.createElement('table');
 const thead = tbl.createTHead().insertRow();
@@ -424,6 +420,8 @@ document.getElementById('legal-urgent-count').innerText = u; document.getElement
 }
 function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
+
 </script>
 </body>
 </html>
