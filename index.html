@@ -759,7 +759,7 @@
       showToast('Bukti invoice resmi berhasil diunggah!');
     }
 
-    function renderInvoiceList() {
+        function renderInvoiceList() {
       const kwhPer = document.getElementById('billing-period').value;
       const plnList = invoiceLogs.filter(function(x) { return x.period === kwhPer && x.jenis.indexOf('PLN') !== -1; });
       const plnBox = document.getElementById('inv-pln-table'); plnBox.innerHTML = '';
@@ -768,93 +768,99 @@
       })));
 
       const airPer = document.getElementById('air-period').value;
-const pdamList = invoiceLogs.filter(function(x) { return x.period === airPer && x.jenis.indexOf('PDAM') !== -1; });
-const pdamBox = document.getElementById('inv-pdam-table'); pdamBox.innerHTML = '';
-pdamBox.appendChild(buildTable(['Periode', 'Jenis Tagihan', 'Nominal Invoice PDAM', 'Catatan', 'Bukti Foto Invoice'], pdamList.map(function(x) {
-return [x.period, '' + x.jenis + '', '' + fmtRp(x.nominal) + '', x.catatan || '-', x.photoUrl ? 'Lihat Foto Invoice' : '-'];
-})));
-}
-async function runGeminiOCR(base64Img, mode) {
-const url = localStorage.getItem('suvitama_gas_url');
-if (mode === 'KWH') {
-document.getElementById('ocr-progress-box').classList.remove('hidden');
-document.getElementById('ocr-pct').innerText = '50%'; document.getElementById('ocr-bar').style.width = '50%';
-document.getElementById('ocr-badge').innerText = 'Membaca via AI Vision...';
-} else {
-document.getElementById('ocr-air-badge').innerText = 'Membaca angka air...';
-}
-try {
-const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'OCR_GEMINI', photoBase64: base64Img, mode: mode }) });
-const data = await res.json();
-if (mode === 'KWH') {
-document.getElementById('ocr-pct').innerText = '100%'; document.getElementById('ocr-bar').style.width = '100%';
-document.getElementById('ocr-raw-box').classList.remove('hidden');
-if (data.status === 'success' && data.angka) {
-document.getElementById('ocr-raw-text').innerText = data.angka;
-document.getElementById('input-akhir').value = parseFloat(data.angka);
-recalcPreview(); document.getElementById('ocr-badge').innerText = 'Terbaca Akurat ✓';
-} else {
-document.getElementById('ocr-raw-text').innerText = 'Info: ' + (data.message || 'Kosong');
-document.getElementById('ocr-badge').innerText = 'Koreksi Manual';
-}
-} else {
-if (data.status === 'success' && data.angka) {
-document.getElementById('air-akhir').value = parseFloat(data.angka);
-recalcAirPreview(); document.getElementById('ocr-air-badge').innerText = 'Terbaca: ' + data.angka + ' m³ ✓';
-} else { document.getElementById('ocr-air-badge').innerText = 'Input Manual'; }
-}
-} catch (e) {}
-}
-async function saveAirRecord() {
-const period = document.getElementById('air-period').value;
-const meterName = document.getElementById('air-meter-name').value.trim();
-const awal = parseFloat(document.getElementById('air-awal').value) || 0;
-const akhir = parseFloat(document.getElementById('air-akhir').value) || 0;
-const tarif = parseFloat(document.getElementById('air-tarif').value) || 0;
-if (akhir <= awal) return showToast('Meter Akhir (m³) harus lebih besar dari Meter Awal!', true);
-const btn = document.getElementById('btn-save-air'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) {
-await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'SAVE_AIR', period: period, property: 'ARTHA SAMMARSA', meterName: meterName, awal: awal, akhir: akhir, tarif: tarif, photoBase64: airPhotoBase64, inputBy: currentUser ? 'Input: ' + currentUser.username : '' }) });
-await loadFromSheets();
-}
-btn.disabled = false; btn.innerText = 'Simpan Data Air';
-document.getElementById('air-akhir').value = '';
-document.getElementById('air-preview-img').classList.add('hidden');
-document.getElementById('air-preview-placeholder').classList.remove('hidden');
-airPhotoBase64 = ''; recalcAirPreview();
-showToast('Data pemakaian air Suvitama tersimpan!');
-}
-function openSetAirTarif(rowNum) {
-document.getElementById('air-tarif-box-' + rowNum).classList.remove('hidden');
-document.getElementById('air-tarif-inp-' + rowNum).focus();
-}
-async function submitAirTarif(rowNum) {
-const tarif = parseFloat(document.getElementById('air-tarif-inp-' + rowNum).value) || 0;
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) {
-await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'UPDATE_AIR_TARIF', rowNum: rowNum, tarif: tarif }) });
-await loadFromSheets();
-showToast('Tarif air berhasil diperbarui!');
-}
-}
-function renderAirTable() {
-const period = document.getElementById('air-period').value;
-const list = airLogs.filter(function(r) { return r.period === period; });
-let totKubik = 0, totRp = 0;
-const rows = list.map(function(r) {
-totKubik += r.kubik; totRp += r.total;
-const foto = r.photoUrl ? 'Drive' : '-';
-const tarifHtml = (r.tarif > 0 ? fmtRp(r.tarif) : 'Belum Set (0)') +
-' Set Tarif' +
-'OK';
-return [r.meterName, fmtNum(r.awal), '' + fmtNum(r.akhir) + '', '' + fmtNum(r.kubik) + ' m³', tarifHtml, '' + fmtRp(r.total) + '', foto];
-});
-const box = document.getElementById('air-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Nama Meteran', 'Awal (m³)', 'Akhir (m³)', 'Terpakai (m³)', 'Tarif Rp/m³', 'Total Beban Suvitama', 'Foto Meteran'], rows));
-document.getElementById('stat-air-kubik').innerText = fmtNum(totKubik) + ' m³';
-document.getElementById('stat-air-rp').innerText = fmtRp(totRp);
-}
+      const pdamList = invoiceLogs.filter(function(x) { return x.period === airPer && x.jenis.indexOf('PDAM') !== -1; });
+      const pdamBox = document.getElementById('inv-pdam-table'); pdamBox.innerHTML = '';
+      pdamBox.appendChild(buildTable(['Periode', 'Jenis Tagihan', 'Nominal Invoice PDAM', 'Catatan', 'Bukti Foto Invoice'], pdamList.map(function(x) {
+        return [x.period, '<b>' + x.jenis + '</b>', '<b>' + fmtRp(x.nominal) + '</b>', x.catatan || '-', x.photoUrl ? '<a href="' + x.photoUrl + '" target="_blank" class="text-sky-600 underline font-semibold">Lihat Foto Invoice</a>' : '-'];
+      })));
+    }
+
+    async function runGeminiOCR(base64Img, mode) {
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (mode === 'KWH') {
+        document.getElementById('ocr-progress-box').classList.remove('hidden');
+        document.getElementById('ocr-pct').innerText = '50%'; document.getElementById('ocr-bar').style.width = '50%';
+        document.getElementById('ocr-badge').innerText = 'Membaca via AI Vision...';
+      } else {
+        document.getElementById('ocr-air-badge').innerText = 'Membaca angka air...';
+      }
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'OCR_GEMINI', photoBase64: base64Img, mode: mode }) });
+        const data = await res.json();
+        if (mode === 'KWH') {
+          document.getElementById('ocr-pct').innerText = '100%'; document.getElementById('ocr-bar').style.width = '100%';
+          document.getElementById('ocr-raw-box').classList.remove('hidden');
+          if (data.status === 'success' && data.angka) {
+            document.getElementById('ocr-raw-text').innerText = data.angka;
+            document.getElementById('input-akhir').value = parseFloat(data.angka);
+            recalcPreview(); document.getElementById('ocr-badge').innerText = 'Terbaca Akurat ✓';
+          } else {
+            document.getElementById('ocr-raw-text').innerText = 'Info: ' + (data.message || 'Kosong');
+            document.getElementById('ocr-badge').innerText = 'Koreksi Manual';
+          }
+        } else {
+          if (data.status === 'success' && data.angka) {
+            document.getElementById('air-akhir').value = parseFloat(data.angka);
+            recalcAirPreview(); document.getElementById('ocr-air-badge').innerText = 'Terbaca: ' + data.angka + ' m³ ✓';
+          } else { document.getElementById('ocr-air-badge').innerText = 'Input Manual'; }
+        }
+      } catch (e) {}
+    }
+
+    async function saveAirRecord() {
+      const period = document.getElementById('air-period').value;
+      const meterName = document.getElementById('air-meter-name').value.trim();
+      const awal = parseFloat(document.getElementById('air-awal').value) || 0;
+      const akhir = parseFloat(document.getElementById('air-akhir').value) || 0;
+      const tarif = parseFloat(document.getElementById('air-tarif').value) || 0;
+      if (akhir <= awal) return showToast('Meter Akhir (m³) harus lebih besar dari Meter Awal!', true);
+      const btn = document.getElementById('btn-save-air'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'SAVE_AIR', period: period, property: 'ARTHA SAMMARSA', meterName: meterName, awal: awal, akhir: akhir, tarif: tarif, photoBase64: airPhotoBase64, inputBy: currentUser ? 'Input: ' + currentUser.username : '' }) });
+        await loadFromSheets();
+      }
+      btn.disabled = false; btn.innerText = 'Simpan Data Air';
+      document.getElementById('air-akhir').value = '';
+      document.getElementById('air-preview-img').classList.add('hidden');
+      document.getElementById('air-preview-placeholder').classList.remove('hidden');
+      airPhotoBase64 = ''; recalcAirPreview();
+      showToast('Data pemakaian air Suvitama tersimpan!');
+    }
+
+    function openSetAirTarif(rowNum) {
+      document.getElementById('air-tarif-box-' + rowNum).classList.remove('hidden');
+      document.getElementById('air-tarif-inp-' + rowNum).focus();
+    }
+
+    async function submitAirTarif(rowNum) {
+      const tarif = parseFloat(document.getElementById('air-tarif-inp-' + rowNum).value) || 0;
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'UPDATE_AIR_TARIF', rowNum: rowNum, tarif: tarif }) });
+        await loadFromSheets();
+        showToast('Tarif air berhasil diperbarui!');
+      }
+    }
+
+    function renderAirTable() {
+      const period = document.getElementById('air-period').value;
+      const list = airLogs.filter(function(r) { return r.period === period; });
+      let totKubik = 0, totRp = 0;
+      const rows = list.map(function(r) {
+        totKubik += r.kubik; totRp += r.total;
+        const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-sky-600 underline font-semibold">Drive</a>' : '-';
+        const tarifHtml = (r.tarif > 0 ? fmtRp(r.tarif) : '<span class="text-amber-700 font-semibold">Belum Set (0)</span>') +
+          ' <button onclick="openSetAirTarif(' + r.rowNum + ')" class="ml-1 text-[10px] px-1.5 py-0.5 bg-slate-900 text-white rounded">Set Tarif</button>' +
+          '<div id="air-tarif-box-' + r.rowNum + '" class="hidden mt-1 flex gap-1"><input type="number" id="air-tarif-inp-' + r.rowNum + '" placeholder="Rp/m3" class="w-20 border rounded px-1.5 py-0.5 text-[11px]" /><button onclick="submitAirTarif(' + r.rowNum + ')" class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px]">OK</button></div>';
+        return [r.meterName, fmtNum(r.awal), '<b>' + fmtNum(r.akhir) + '</b>', '<b>' + fmtNum(r.kubik) + ' m³</b>', tarifHtml, '<b>' + fmtRp(r.total) + '</b>', foto];
+      });
+      const box = document.getElementById('air-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Nama Meteran', 'Awal (m³)', 'Akhir (m³)', 'Terpakai (m³)', 'Tarif Rp/m³', 'Total Beban Suvitama', 'Foto Meteran'], rows));
+      document.getElementById('stat-air-kubik').innerText = fmtNum(totKubik) + ' m³';
+      document.getElementById('stat-air-rp').innerText = fmtRp(totRp);
+    }
+
 async function saveKwhRecord() {
 const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
 const period = document.getElementById('billing-period').value;
