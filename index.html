@@ -303,7 +303,7 @@
       reader.readAsDataURL(file);
     }
 
-    async function runGeminiOCR(base64Img) {
+        async function runGeminiOCR(base64Img) {
       const url = localStorage.getItem('suvitama_gas_url');
       document.getElementById('ocr-progress-box').classList.remove('hidden');
       document.getElementById('ocr-pct').innerText = '50%';
@@ -313,25 +313,30 @@
       try {
         const res = await fetch(url, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'OCR_GEMINI', photoBase64: base64Img })
         });
         const data = await res.json();
         document.getElementById('ocr-pct').innerText = '100%';
         document.getElementById('ocr-bar').style.width = '100%';
+        document.getElementById('ocr-raw-box').classList.remove('hidden');
 
         if (data.status === 'success' && data.angka) {
-          document.getElementById('ocr-raw-box').classList.remove('hidden');
           document.getElementById('ocr-raw-text').innerText = data.angka;
           document.getElementById('input-akhir').value = parseFloat(data.angka);
           recalcPreview();
           document.getElementById('ocr-badge').innerText = 'Terbaca Akurat ✓';
         } else {
+          document.getElementById('ocr-raw-text').innerText = 'Error GAS: ' + (data.message || 'Kosong');
           document.getElementById('ocr-badge').innerText = 'Koreksi Manual';
         }
       } catch (e) {
+        document.getElementById('ocr-raw-box').classList.remove('hidden');
+        document.getElementById('ocr-raw-text').innerText = 'Error Koneksi: ' + e.message;
         document.getElementById('ocr-badge').innerText = 'Input Manual';
       }
     }
+
 
 
 
