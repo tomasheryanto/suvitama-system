@@ -36,10 +36,11 @@
       </div>
       <div id="property-filter-bar" class="flex flex-wrap gap-1.5 bg-slate-800 p-1 rounded-lg text-xs"></div>
     </div>
-    <div class="bg-white border-b text-slate-600">
-      <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm">
+    <div class="bg-white border-b text-slate-600 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm whitespace-nowrap">
         <button onclick="switchTab('kwh')" id="tab-kwh" class="py-3 tab-active">Pencatatan kWh</button>
-        <button onclick="switchTab('legal')" id="tab-legal" class="py-3">Jadwal Perizinan, Maintenance &amp; Perbaikan</button>
+        <button onclick="switchTab('maint')" id="tab-maint" class="py-3">Jadwal Maintenance &amp; Visit</button>
+        <button onclick="switchTab('legal')" id="tab-legal" class="py-3">Jadwal Perizinan</button>
         <button onclick="switchTab('config')" id="tab-config" class="py-3">Koneksi Sheets</button>
       </div>
     </div>
@@ -47,11 +48,12 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
+    <!-- TAB 1: KWH -->
     <section id="view-kwh" class="space-y-6">
       <div id="no-kwh-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-6 text-center space-y-3">
         <p class="font-bold text-amber-900 text-base">Properti Ini Khusus Jadwal Visit Maintenance &amp; Perbaikan</p>
         <p class="text-xs text-amber-800">Tidak ada pencatatan meteran kWh untuk properti <b id="no-kwh-prop-name"></b>.</p>
-        <button onclick="switchTab('legal')" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Buka Jadwal Maintenance &amp; Perbaikan</button>
+        <button onclick="switchTab('maint')" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Buka Kalender Maintenance &amp; Visit</button>
       </div>
 
       <div id="kwh-main-area" class="space-y-6">
@@ -153,6 +155,60 @@
         </div>
       </div>
     </section>
+    <!-- TAB 2: JADWAL MAINTENANCE & VISIT (KALENDER HARIAN) -->
+    <section id="view-maint" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl border space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="font-bold text-sm">Kalender Harian Maintenance &amp; Visit Perbaikan</h2>
+            <p class="text-xs text-slate-500">Klik/lihat tanggal kunjungan teknisi per hari</p>
+          </div>
+          <input type="month" id="maint-cal-month" value="2027-01" onchange="renderMaintCalendar()" class="border rounded-lg px-3 py-1.5 text-xs font-bold bg-slate-50" />
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 uppercase">
+          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+        </div>
+        <div id="daily-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Properti</label>
+          <select id="mnt-prop" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ARTHA SAMMARSA">ARTHA SAMMARSA</option>
+            <option value="GAHARU">GAHARU</option>
+            <option value="KARTIKA">KARTIKA</option>
+            <option value="PERMATA">PERMATA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tenant / Area</label>
+          <input type="text" id="mnt-tenant" placeholder="Misal: Erlimpex / Gedung" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Jenis Kegiatan</label>
+          <select id="mnt-type" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Visit Maintenance Rutin">Visit Maintenance Rutin</option>
+            <option value="Service AC / M&amp;E">Service AC / M&amp;E</option>
+            <option value="Maintenance Lift / Genset">Maintenance Lift / Genset</option>
+            <option value="Kunjungan Perbaikan">Kunjungan Perbaikan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Catatan Pekerjaan</label>
+          <input type="text" id="mnt-note" placeholder="Detail pekerjaan..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-blue-700 mb-1">Tanggal Visit</label>
+          <input type="date" id="mnt-date" value="2027-01-15" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold" />
+        </div>
+        <button onclick="addMaintItem()" class="bg-slate-900 text-white text-xs font-semibold py-2.5 rounded-lg">+ Tambah Visit</button>
+      </div>
+
+      <div id="maint-table-container" class="bg-white rounded-xl border overflow-x-auto"></div>
+    </section>
+
+    <!-- TAB 3: JADWAL PERIZINAN (BULANAN & REMINDER H-1 BULAN) -->
     <section id="view-legal" class="hidden space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-xl border-l-4 border-rose-500">
@@ -169,19 +225,7 @@
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl border space-y-3">
-        <div class="flex justify-between items-center">
-          <h2 class="font-bold text-sm">Kalender Jadwal Bulanan (<span id="cal-year-title">2027</span>)</h2>
-          <select id="cal-year" onchange="renderLegalTable()" class="border rounded-lg px-3 py-1 text-xs font-semibold bg-white">
-            <option value="2026">2026</option>
-            <option value="2027" selected>2027</option>
-            <option value="2028">2028</option>
-          </select>
-        </div>
-        <div id="monthly-calendar-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl border grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+      <div class="bg-white p-4 rounded-xl border grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
         <div>
           <label class="block text-xs font-semibold mb-1">Properti</label>
           <select id="leg-prop" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
@@ -192,30 +236,23 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Tenant / Area</label>
-          <input type="text" id="leg-tenant" placeholder="Misal: Erlimpex / Gedung" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <label class="block text-xs font-semibold mb-1">Tenant / Objek</label>
+          <input type="text" id="leg-tenant" placeholder="Gedung / Tenant" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Kategori &amp; Jenis</label>
+          <label class="block text-xs font-semibold mb-1">Jenis Perizinan</label>
           <select id="leg-type" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="[Perizinan] SLF|5 Tahun">[Perizinan] SLF (5 Tahun)</option>
-            <option value="[Perizinan] Izin Reklame|2 Tahun">[Perizinan] Izin Reklame (2 Tahun)</option>
-            <option value="[Perizinan] Pajak Reklame|1 Tahun">[Perizinan] Pajak Reklame (1 Tahun)</option>
-            <option value="[Perizinan] SKK Damkar|1 Tahun">[Perizinan] SKK Damkar (1 Tahun)</option>
-            <option value="[Maintenance] Visit Rutin AC / M&amp;E|Rutin">[Maintenance] Visit Rutin AC / M&amp;E</option>
-            <option value="[Maintenance] Service Lift / Genset|Rutin">[Maintenance] Service Lift / Genset</option>
-            <option value="[Perbaikan] Kunjungan Perbaikan|Insidental">[Perbaikan] Kunjungan Perbaikan</option>
+            <option value="SLF (5 Tahun)|5 Tahun">SLF (5 Tahun)</option>
+            <option value="Izin Reklame (2 Tahun)|2 Tahun">Izin Reklame (2 Tahun)</option>
+            <option value="Pajak Reklame (1 Tahun)|1 Tahun">Pajak Reklame (1 Tahun)</option>
+            <option value="SKK Damkar (1 Tahun)|1 Tahun">SKK Damkar (1 Tahun)</option>
           </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Keterangan Detail</label>
-          <input type="text" id="leg-note" placeholder="Catatan pekerjaan..." class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-amber-700 mb-1">Bulan Jatuh Tempo</label>
           <input type="month" id="leg-due" value="2027-02" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold" />
         </div>
-        <button onclick="addLegalItem()" class="bg-slate-900 text-white text-xs font-semibold py-2.5 rounded-lg">+ Tambah Jadwal</button>
+        <button onclick="addLegalItem()" class="bg-slate-900 text-white text-xs font-semibold py-2.5 rounded-lg">+ Tambah Izin</button>
       </div>
 
       <div id="legal-table-container" class="bg-white rounded-xl border overflow-x-auto"></div>
@@ -229,7 +266,6 @@
       </div>
     </section>
   </main>
-
   <script>
     const ALL_PROPERTIES = ['ALL', 'ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'];
     const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -245,6 +281,7 @@
     ];
 
     let kwhLogs = [], legalItems = [], currentProperty = 'ALL', currentPhotoBase64 = '';
+
     function getDefaultGasUrl() {
       var p = String.fromCharCode(104,116,116,112,115,58,47,47);
       var host = ['script', 'google', 'com'].join('.');
@@ -261,8 +298,11 @@
 
     function setPropertyFilter(prop) {
       currentProperty = prop;
-      if (prop !== 'ALL') document.getElementById('leg-prop').value = prop;
-      if (prop === 'GAHARU' || prop === 'KARTIKA' || prop === 'PERMATA') switchTab('legal');
+      if (prop !== 'ALL') {
+        document.getElementById('leg-prop').value = prop;
+        document.getElementById('mnt-prop').value = prop;
+      }
+      if (prop === 'GAHARU' || prop === 'KARTIKA' || prop === 'PERMATA') switchTab('maint');
       initUI();
     }
 
@@ -283,7 +323,7 @@
       sel.innerHTML = filtered.map(function(p) { return '<option value="' + p.panelId + '">[' + p.property + '] ' + p.panelId + ' — ' + p.tenant + '</option>'; }).join('');
       if (prevSelected && filtered.some(function(p) { return p.panelId === prevSelected; })) sel.value = prevSelected;
 
-      onPanelChange(); renderKwhTable(); renderLegalTable();
+      onPanelChange(); renderKwhTable(); renderMaintCalendar(); renderLegalTable();
     }
 
     async function loadFromSheets() {
@@ -305,7 +345,7 @@
     function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); switchTab('kwh'); }
 
     function switchTab(t) {
-      ['kwh', 'legal', 'config'].forEach(function(x) {
+      ['kwh', 'maint', 'legal', 'config'].forEach(function(x) {
         document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
         document.getElementById('tab-' + x).classList.toggle('tab-active', x === t);
       });
@@ -386,13 +426,12 @@
       const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
       if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
       const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-      const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-      btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan & tabel diperbarui!');
-    }
-
-    function resetForm() {
+const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
+const url = localStorage.getItem('suvitama_gas_url');
+if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
+btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan & tabel diperbarui!');
+}
+        function resetForm() {
       document.getElementById('input-akhir').value = '';
       document.getElementById('preview-img').classList.add('hidden');
       document.getElementById('preview-placeholder').classList.remove('hidden');
@@ -453,15 +492,59 @@
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tagihan'); XLSX.writeFile(wb, 'Tagihan_Suvitama_' + period + '.xlsx');
     }
 
+    // === TAB 2: KALENDER HARIAN MAINTENANCE & VISIT ===
+    async function addMaintItem() {
+      const d = document.getElementById('mnt-date').value;
+      if (!d) return alert('Pilih tanggal visit.');
+      const t = document.getElementById('mnt-type').value;
+      const n = document.getElementById('mnt-note').value.trim();
+      const label = n ? t + ' (' + n + ')' : t;
+      const payload = { action: 'ADD_LEGAL', property: document.getElementById('mnt-prop').value, tenant: document.getElementById('mnt-tenant').value, type: label, cycle: 'MAINTENANCE', due: d };
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); document.getElementById('mnt-note').value = ''; await loadFromSheets(); }
+    }
+
+    function renderMaintCalendar() {
+      const ym = document.getElementById('maint-cal-month').value || '2027-01';
+      const parts = ym.split('-');
+      const year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
+      const firstDay = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const allMaint = legalItems.filter(function(i) {
+        return i.cycle === 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty);
+      });
+
+      let gridHtml = '';
+      for (let b = 0; b < firstDay; b++) {
+        gridHtml += '<div class="border rounded-lg p-2 bg-slate-100/50 min-h-[75px]"></div>';
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = ym + '-' + (day < 10 ? '0' + day : day);
+        const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
+        let evHtml = '';
+        dayEvents.forEach(function(ev) {
+          evHtml += '<div class="mt-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-semibold leading-tight">' + ev.property + ': ' + ev.type + '</div>';
+        });
+        gridHtml += '<div class="border rounded-lg p-1.5 bg-white min-h-[75px]"><span class="text-xs font-bold text-slate-700">' + day + '</span>' + evHtml + '</div>';
+      }
+      document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
+
+      const rows = allMaint.map(function(i) {
+        return [i.property, i.tenant || '-', '<b>' + i.type + '</b>', '<b>' + String(i.due).substring(0, 10) + '</b>', '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline">Hapus</button>'];
+      });
+      const box = document.getElementById('maint-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Properti', 'Tenant / Area', 'Kegiatan Visit / Perbaikan', 'Tanggal Visit', 'Aksi'], rows));
+    }
+
+    // === TAB 3: JADWAL PERIZINAN (REMINDER H-1 BULAN) ===
     async function addLegalItem() {
       const parts = document.getElementById('leg-type').value.split('|');
       const dueYm = document.getElementById('leg-due').value;
-      const note = document.getElementById('leg-note').value.trim();
       if (!dueYm) return alert('Pilih bulan jatuh tempo.');
-      const tipeLengkap = note ? parts[0] + ' (' + note + ')' : parts[0];
-      const payload = { action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: tipeLengkap, cycle: parts[1], due: dueYm };
+      const payload = { action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm };
       const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); document.getElementById('leg-note').value = ''; await loadFromSheets(); }
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
     }
 
     async function deleteLegalItem(id) {
@@ -487,21 +570,9 @@
       const now = new Date();
       const curYmIdx = now.getFullYear() * 12 + (now.getMonth() + 1);
       let u = 0, w = 0, s = 0;
-      const list = currentProperty === 'ALL' ? legalItems : legalItems.filter(function(i) { return i.property === currentProperty; });
-
-      const calYear = document.getElementById('cal-year').value;
-      document.getElementById('cal-year-title').innerText = calYear;
-      let calHtml = '';
-      for (let m = 1; m <= 12; m++) {
-        const ymKey = calYear + '-' + (m < 10 ? '0' + m : m);
-        const dueItems = list.filter(function(i) { return String(i.due).indexOf(ymKey) === 0; });
-        const remItems = list.filter(function(i) { return getReminderYm(i.due) === ymKey; });
-        let itemsHtml = '';
-        dueItems.forEach(function(it) { itemsHtml += '<div class="mt-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-semibold">JT: ' + it.property + ' - ' + it.type + '</div>'; });
-        remItems.forEach(function(it) { itemsHtml += '<div class="mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px]">🔔 H-1: ' + it.property + ' - ' + it.type + '</div>'; });
-        calHtml += '<div class="border rounded-lg p-2.5 bg-slate-50 min-h-[85px]"><p class="font-bold text-xs text-slate-700">' + NAMA_BULAN[m - 1] + '</p>' + (itemsHtml || '<p class="text-[10px] text-slate-400 mt-2">Kosong</p>') + '</div>';
-      }
-      document.getElementById('monthly-calendar-grid').innerHTML = calHtml;
+      const list = legalItems.filter(function(i) {
+        return i.cycle !== 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty);
+      });
 
       const rows = list.map(function(i) {
         const ym = String(i.due).substring(0, 7);
@@ -521,19 +592,10 @@ badge = '🔔 Reminder H-1 Bulan Aktif';
 s++;
 badge = 'Terjadwal (' + diffMonths + ' bln lagi)';
 }
-return [
-i.property,
-i.tenant || '-',
-'' + i.type + '',
-i.cycle,
-'' + fmtYmLabel(remYm) + '',
-'' + fmtYmLabel(ym) + '',
-badge,
-'Hapus'
-];
+return [i.property, i.tenant || '-', '' + i.type + '', i.cycle, '' + fmtYmLabel(remYm) + '', '' + fmtYmLabel(ym) + '', badge, 'Hapus'];
 });
 const box = document.getElementById('legal-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Properti', 'Tenant / Area', 'Jenis Jadwal', 'Siklus', 'Mulai Reminder (H-1 Bln)', 'Bulan Jatuh Tempo', 'Status', 'Aksi'], rows));
+box.appendChild(buildTable(['Properti', 'Tenant / Objek', 'Jenis Perizinan', 'Siklus', 'Mulai Reminder (H-1 Bln)', 'Bulan Jatuh Tempo', 'Status', 'Aksi'], rows));
 document.getElementById('legal-urgent-count').innerText = u;
 document.getElementById('legal-warn-count').innerText = w;
 document.getElementById('legal-safe-count').innerText = s;
