@@ -340,11 +340,12 @@
       updateTenantOptions();
       await loadFromSheets();
 
-      const savedSession = JSON.parse(localStorage.getItem('suvitama_session') || 'null');
+            const savedSession = JSON.parse(localStorage.getItem('suvitama_session') || 'null');
       if (savedSession) {
         const valid = appUsers.find(function(u) { return u.username === savedSession.username && u.password === savedSession.password; });
         if (valid) activateSession(valid);
       }
+
       setInterval(function() { if (currentUser && !document.getElementById('input-akhir').value) loadFromSheets(); }, 15000);
     };
 
