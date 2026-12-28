@@ -285,24 +285,40 @@
     }
 
 
-    async function runOCR(src) {
+        async function runOCR(src) {
       document.getElementById('ocr-progress-box').classList.remove('hidden');
-      document.getElementById('ocr-badge').innerText = 'Memindai LCD...';
+      document.getElementById('ocr-badge').innerText = 'Memindai Angka...';
       try {
-        const res = await Tesseract.recognize(src, 'eng', {
-          tessedit_char_whitelist: '0123456789.',
-          logger: function(m) { if (m.status === 'recognizing text') { const p = Math.round(m.progress * 100); document.getElementById('ocr-pct').innerText = p + '%'; document.getElementById('ocr-bar').style.width = p + '%'; } }
+        const worker = await Tesseract.createWorker('eng');
+        await worker.setParameters({
+          tessedit_char_whitelist: '0123456789.'
         });
+        document.getElementById('ocr-pct').innerText = '60%';
+        document.getElementById('ocr-bar').style.width = '60%';
+
+        const res = await worker.recognize(src);
+        await worker.terminate();
+
+        document.getElementById('ocr-pct').innerText = '100%';
+        document.getElementById('ocr-bar').style.width = '100%';
+
         const txt = res.data.text.replace(/\s+/g, ' ').trim();
         document.getElementById('ocr-raw-box').classList.remove('hidden');
-        document.getElementById('ocr-raw-text').innerText = txt || '-';
+        document.getElementById('ocr-raw-text').innerText = txt || '(Tidak ada angka terbaca)';
+
         const m = txt.replace(/,/g, '.').match(/\d{3,7}(\.\d{1,2})?/g);
         if (m && m.length) {
           document.getElementById('input-akhir').value = parseFloat(m.sort(function(a, b) { return b.length - a.length; })[0]);
-          recalcPreview(); document.getElementById('ocr-badge').innerText = 'Angka Terdeteksi ✓';
-        } else { document.getElementById('ocr-badge').innerText = 'Koreksi Manual'; }
-      } catch (e) { document.getElementById('ocr-badge').innerText = 'Input Manual'; }
+          recalcPreview();
+          document.getElementById('ocr-badge').innerText = 'Angka Terdeteksi ✓';
+        } else {
+          document.getElementById('ocr-badge').innerText = 'Koreksi Manual';
+        }
+      } catch (e) {
+        document.getElementById('ocr-badge').innerText = 'Input Manual';
+      }
     }
+
 
     async function saveKwhRecord() {
       const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
