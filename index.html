@@ -728,20 +728,23 @@ const year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
 const firstDay = new Date(year, month - 1, 1).getDay();
 const daysInMonth = new Date(year, month, 0).getDate();
 const allMaint = legalItems.filter(function(i) { return i.cycle === 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
-let gridHtml = '';
-for (let b = 0; b < firstDay; b++) gridHtml += '';
-for (let day = 1; day <= daysInMonth; day++) {
-const dStr = ym + '-' + (day < 10 ? '0' + day : day);
-const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
-let evHtml = '';
-dayEvents.forEach(function(ev) {
-const isDone = ev.statusKerja && ev.statusKerja.indexOf('Selesai') !== -1;
-const clr = isDone ? 'bg-emerald-100 text-emerald-900' : 'bg-blue-100 text-blue-900';
-evHtml += '' + ev.property + ': ' + ev.type + '';
-});
-gridHtml += '' + day + '' + evHtml + '';
-}
-document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
+      let gridHtml = '';
+      for (let b = 0; b < firstDay; b++) {
+        gridHtml += '<div class="border rounded-lg p-2 bg-slate-100/50 min-h-[75px]"></div>';
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = ym + '-' + (day < 10 ? '0' + day : day);
+        const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
+        let evHtml = '';
+        dayEvents.forEach(function(ev) {
+          const isDone = ev.statusKerja && ev.statusKerja.indexOf('Selesai') !== -1;
+          const clr = isDone ? 'bg-emerald-100 text-emerald-900' : 'bg-blue-100 text-blue-900';
+          evHtml += '<div class="mt-1 px-1.5 py-0.5 rounded ' + clr + ' text-[10px] font-semibold leading-tight">' + ev.property + ': ' + ev.type + '</div>';
+        });
+        gridHtml += '<div class="border rounded-lg p-1.5 bg-white min-h-[75px]"><span class="text-xs font-bold text-slate-700">' + day + '</span>' + evHtml + '</div>';
+      }
+      document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
+
 const canDel = canUserVerify();
 const rows = allMaint.map(function(i) {
 const f1 = i.fotoSebelum ? 'Sebelum' : '-';
