@@ -346,7 +346,7 @@
 
 
 
-        async function saveKwhRecord() {
+            async function saveKwhRecord() {
       const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
       const period = document.getElementById('billing-period').value;
       const awal = parseFloat(document.getElementById('input-awal').value) || 0;
@@ -357,13 +357,51 @@
 
       const btn = document.getElementById('btn-save-kwh');
       btn.disabled = true; btn.innerText = 'Menyimpan...';
-      const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
+      const payload = {
+        action: 'SAVE_KWH',
+        period: period,
+        property: pObj.property,
+        tenant: pObj.tenant,
+        panelId: pObj.panelId,
+        noMeteran: pObj.noMeteran,
+        tarif: tarif,
+        awal: awal,
+        akhir: akhir,
+        fkm: fkm,
+        materai: 10000,
+        tipeMeter: pObj.tipeMeter,
+        photoBase64: currentPhotoBase64
+      };
       const url = localStorage.getItem('suvitama_gas_url');
       if (url) {
         await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
         await loadFromSheets();
       }
-      btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan & tabel diperbarui!');
+      btn.disabled = false; btn.innerText = 'Simpan Data';
+      resetForm();
+      alert('Data tersimpan & tabel diperbarui!');
+    }
+
+    function resetForm() {
+      document.getElementById('input-akhir').value = '';
+      document.getElementById('preview-img').classList.add('hidden');
+      document.getElementById('preview-placeholder').classList.remove('hidden');
+      document.getElementById('ocr-progress-box').classList.add('hidden');
+      document.getElementById('ocr-raw-box').classList.add('hidden');
+      currentPhotoBase64 = '';
+      recalcPreview();
+    }
+
+    function buildTable(headers, rowsData) {
+      const tbl = document.createElement('table');
+      const thead = tbl.createTHead().insertRow();
+      headers.forEach(function(h) { const th = document.createElement('th'); th.textContent = h; thead.appendChild(th); });
+      const tbody = tbl.createTBody();
+      rowsData.forEach(function(r) {
+        const tr = tbody.insertRow();
+        r.forEach(function(cell) { const td = tr.insertCell(); td.innerHTML = cell; });
+      });
+      return tbl;
     }
 
     async function verifyRow(rowNum, isCorrect) {
@@ -395,8 +433,8 @@
         const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Drive</a>' : '-';
         
         let badge = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">Menunggu Cek</span>';
-        if (r.statusCek.indexOf('BENAR') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">BENAR ✓</span>';
-        if (r.statusCek.indexOf('SALAH') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[11px]">SALAH ✗</span>';
+        if (r.statusCek && r.statusCek.indexOf('BENAR') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">BENAR ✓</span>';
+        if (r.statusCek && r.statusCek.indexOf('SALAH') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[11px]">SALAH ✗</span>';
         const noteHtml = r.catatanAdmin ? '<div class="text-[11px] text-rose-600 mt-1">Note: ' + r.catatanAdmin + '</div>' : '';
 
         const aksiVerif =
@@ -422,15 +460,14 @@
         ];
       });
 
-      const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
+      const box = document.getElementById('kwh-table-container');
+      box.innerHTML = '';
       box.appendChild(buildTable(['Properti', 'Panel / Tenant', 'Awal', 'Akhir', 'FKM', 'Terpakai', 'Jumlah', 'PPEJ', 'Materai', 'Total', 'Foto', 'Verifikasi Admin'], rows));
       document.getElementById('stat-tenant-kwh').innerText = fmtNum(tKwh) + ' kWh';
       document.getElementById('stat-tenant-rp').innerText = fmtRp(tRp);
       document.getElementById('stat-suvitama-rp').innerText = fmtRp(sRp);
     }
 
-function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
 
 </script>
 </body>
