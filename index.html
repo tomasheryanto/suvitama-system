@@ -47,7 +47,6 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- TAB 1: KWH -->
     <section id="view-kwh" class="space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl border">
@@ -90,7 +89,7 @@
                 </button>
               </div>
             </div>
-            <img id="preview-img" class="hidden max-h-48 mx-auto rounded-lg cursor-pointer" onclick="document.getElementById('meter-gal').click()" title="Klik untuk ganti foto" />
+            <img id="preview-img" class="hidden max-h-48 mx-auto rounded-lg cursor-pointer" onclick="document.getElementById('meter-gal').click()" />
           </div>
 
           <canvas id="ocr-canvas" class="hidden"></canvas>
@@ -100,7 +99,6 @@
           </div>
           <div id="ocr-raw-box" class="hidden bg-slate-100 p-2 rounded text-xs">Angka Terbaca: <span id="ocr-raw-text">-</span></div>
         </div>
-
         <div class="lg:col-span-7 bg-white p-5 rounded-xl border space-y-4">
           <h2 class="font-bold text-sm">Data Panel &amp; Tagihan</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -154,7 +152,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: LEGALITAS -->
     <section id="view-legal" class="hidden space-y-6">
       <div class="grid grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-xl border-l-4 border-rose-500"><p class="text-xs text-slate-500">Urgent (&le;30 Hari)</p><p id="legal-urgent-count" class="text-2xl font-bold text-rose-600">0</p></div>
@@ -175,6 +172,15 @@
       </div>
       <div id="legal-table-container" class="bg-white rounded-xl border overflow-x-auto"></div>
     </section>
+
+    <section id="view-config" class="hidden">
+      <div class="bg-white p-6 rounded-xl border max-w-xl space-y-3">
+        <h2 class="font-bold text-sm">URL Web App Google Apps Script</h2>
+        <input type="url" id="gas-url" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <button onclick="saveGasUrl()" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan &amp; Hubungkan</button>
+      </div>
+    </section>
+  </main>
 
     <section id="view-config" class="hidden">
       <div class="bg-white p-6 rounded-xl border max-w-xl space-y-3">
@@ -327,15 +333,15 @@
     async function saveKwhRecord() {
       const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
       const period = document.getElementById('billing-period').value;
-const awal = parseFloat(document.getElementById('input-awal').value) || 0;
-const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
-const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
-const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
-if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
-const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
+      const awal = parseFloat(document.getElementById('input-awal').value) || 0;
+      const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
+      const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
+      const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
+      if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
+      const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
 btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan & tabel diperbarui!');
 }
 function resetForm() {
@@ -420,6 +426,7 @@ document.getElementById('legal-urgent-count').innerText = u; document.getElement
 }
 function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
 
 
 
