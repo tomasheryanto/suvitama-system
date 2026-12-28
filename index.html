@@ -6,12 +6,12 @@
   <title>PT Suvitama — Building &amp; kWh OCR</title>
   <script>
     (function() {
-               var libs = [
-             'https://' + 'cdn' + '.tailwindcss.com',
-        'https://' + 'cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
-        'https://' + 'cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+      var p = String.fromCharCode(104,116,116,112,115,58,47,47);
+      var libs = [
+        p + 'cdn' + '.tailwindcss.com',
+        p + 'cdn' + '.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+        p + 'cdn' + '.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
       ];
-
       libs.forEach(function(src) {
         var s = document.createElement('script');
         s.src = src;
@@ -33,7 +33,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 class="font-bold text-lg">PT SUVITAMA</h1>
-        <p id="sync-status" class="text-xs text-slate-300">Mode Offline</p>
+        <p id="sync-status" class="text-xs text-slate-300">Menghubungkan...</p>
       </div>
       <div id="property-filter-bar" class="flex flex-wrap gap-1.5 bg-slate-800 p-1 rounded-lg text-xs"></div>
     </div>
@@ -75,20 +75,31 @@
             <h2 class="font-bold text-sm">Scan Foto Meteran</h2>
             <span id="ocr-badge" class="text-[11px] bg-slate-100 px-2.5 py-0.5 rounded-full">Siap Scan</span>
           </div>
-          <label for="meter-photo" class="block border-2 border-dashed border-slate-300 rounded-xl p-4 text-center cursor-pointer bg-slate-50">
-            <input type="file" id="meter-photo" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
-            <div id="preview-placeholder" class="py-6">
-              <p class="text-sm font-semibold">Klik untuk Foto Meteran</p>
-              <p class="text-xs text-slate-500">Posisikan angka LCD di tengah layar</p>
+
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center bg-slate-50 space-y-3">
+            <input type="file" id="meter-cam" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+            <input type="file" id="meter-gal" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            
+            <div id="preview-placeholder" class="py-3 space-y-3">
+              <p class="text-xs text-slate-500">Pilih metode input foto meteran kWh:</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" onclick="document.getElementById('meter-cam').click()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
+                  📷 Buka Kamera
+                </button>
+                <button type="button" onclick="document.getElementById('meter-gal').click()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold px-4 py-2.5 rounded-lg">
+                  🖼️ Upload Galeri
+                </button>
+              </div>
             </div>
-            <img id="preview-img" class="hidden max-h-48 mx-auto rounded-lg" />
-          </label>
+            <img id="preview-img" class="hidden max-h-48 mx-auto rounded-lg cursor-pointer" onclick="document.getElementById('meter-gal').click()" title="Klik untuk ganti foto" />
+          </div>
+
           <canvas id="ocr-canvas" class="hidden"></canvas>
           <div id="ocr-progress-box" class="hidden space-y-1">
             <div class="flex justify-between text-xs"><span>Membaca angka...</span><span id="ocr-pct">0%</span></div>
             <div class="w-full bg-slate-200 rounded-full h-2"><div id="ocr-bar" class="bg-emerald-500 h-2 rounded-full" style="width:0%"></div></div>
           </div>
-          <div id="ocr-raw-box" class="hidden bg-slate-100 p-2 rounded text-xs">Hasil OCR: <span id="ocr-raw-text">-</span></div>
+          <div id="ocr-raw-box" class="hidden bg-slate-100 p-2 rounded text-xs">Angka Terbaca: <span id="ocr-raw-text">-</span></div>
         </div>
 
         <div class="lg:col-span-7 bg-white p-5 rounded-xl border space-y-4">
@@ -152,6 +163,7 @@
         <div class="bg-white p-4 rounded-xl border-l-4 border-emerald-500"><p class="text-xs text-slate-500">Aman (&gt;90 Hari)</p><p id="legal-safe-count" class="text-2xl font-bold text-emerald-600">0</p></div>
       </div>
       <div class="bg-white p-4 rounded-xl border grid grid-cols-1 md:grid-cols-5 gap-3">
+
         <input type="text" id="leg-prop" value="ARTHA SAMMARSA" class="border rounded-lg px-3 py-2 text-sm" />
         <input type="text" id="leg-tenant" placeholder="Tenant / Objek" class="border rounded-lg px-3 py-2 text-sm" />
         <select id="leg-type" class="border rounded-lg px-3 py-2 text-sm">
@@ -169,7 +181,7 @@
     <section id="view-config" class="hidden">
       <div class="bg-white p-6 rounded-xl border max-w-xl space-y-3">
         <h2 class="font-bold text-sm">URL Web App Google Apps Script</h2>
-        <input type="url" id="gas-url" placeholder="https://google.com" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input type="url" id="gas-url" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <button onclick="saveGasUrl()" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan &amp; Hubungkan</button>
       </div>
     </section>
@@ -177,22 +189,25 @@
 
   <script>
     let masterPanels = [
-      { panelId: 'DP B1', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '39200636546', tarif: 1644.52, fkm: 1, kwhTerakhir: 27972.00, materai: 10000, tipeMeter: 'SUVITAMA' },
-      { panelId: 'Lantai 1 Nala', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '3922090429', tarif: 1644.52, fkm: 16, kwhTerakhir: 3343.65, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Lantai 1 tenant 1', property: 'ARTHA SAMMARSA', tenant: 'KOSONG', noMeteran: '3922100442', tarif: 1644.52, fkm: 10, kwhTerakhir: 311.02, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Nala Storage dan lab', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '-', tarif: 1444.70, fkm: 1, kwhTerakhir: 64352.30, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Lantai 3 Erlimpex', property: 'ARTHA SAMMARSA', tenant: 'Erlimpex', noMeteran: '3922090443', tarif: 1644.52, fkm: 40, kwhTerakhir: 2432.34, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Lantai 4 Bias', property: 'ARTHA SAMMARSA', tenant: 'Bias', noMeteran: '3922090423', tarif: 1644.52, fkm: 40, kwhTerakhir: 4660.89, materai: 10000, tipeMeter: 'TENANT' },
-      { panelId: 'Roof / lift', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '3922090432', tarif: 1644.52, fkm: 10, kwhTerakhir: 1058.85, materai: 10000, tipeMeter: 'SUVITAMA' }
+      { panelId: 'DP B1', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '39200636546', tarif: 1644.52, fkm: 1, kwhTerakhir: 3513, materai: 10000, tipeMeter: 'SUVITAMA' },
+      { panelId: 'Lantai 1 Nala', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '3922090429', tarif: 1644.52, fkm: 16, kwhTerakhir: 4398.68, materai: 10000, tipeMeter: 'TENANT' },
+      { panelId: 'Lantai 1 tenant 1', property: 'ARTHA SAMMARSA', tenant: 'KOSONG', noMeteran: '3922100442', tarif: 1644.52, fkm: 10, kwhTerakhir: 449.18, materai: 10000, tipeMeter: 'TENANT' },
+      { panelId: 'Nala Storage dan lab', property: 'ARTHA SAMMARSA', tenant: 'Nala', noMeteran: '-', tarif: 1444.70, fkm: 1, kwhTerakhir: 86876.6, materai: 10000, tipeMeter: 'TENANT' },
+      { panelId: 'Lantai 3 Erlimpex', property: 'ARTHA SAMMARSA', tenant: 'Erlimpex', noMeteran: '3922090443', tarif: 1644.52, fkm: 40, kwhTerakhir: 3512.42, materai: 10000, tipeMeter: 'TENANT' },
+      { panelId: 'Lantai 4 Bias', property: 'ARTHA SAMMARSA', tenant: 'Bias', noMeteran: '3922090423', tarif: 1644.52, fkm: 40, kwhTerakhir: 6273.03, materai: 10000, tipeMeter: 'TENANT' },
+      { panelId: 'Roof / lift', property: 'ARTHA SAMMARSA', tenant: 'Suvitama', noMeteran: '3922090432', tarif: 1644.52, fkm: 10, kwhTerakhir: 1399.7, materai: 10000, tipeMeter: 'SUVITAMA' }
     ];
 
     let kwhLogs = [], legalItems = [], currentProperty = 'ALL', currentPhotoBase64 = '';
 
-        window.onload = function() {
-            const h = ['script', 'google', 'com'].join('.');
-      const defaultUrl = 'https://' + h + '/macros/s/AKfycbyV__2RxRLYIFk8t_bym-9apiTWx-fZQKgRX51_v2-Um9zx7M8VZuf4XBm8NmJgCWzWbQ/exec';
+    function getDefaultGasUrl() {
+      var p = String.fromCharCode(104,116,116,112,115,58,47,47);
+      var host = ['script', 'google', 'com'].join('.');
+      return p + host + '/macros/s/AKfycbyV__2RxRLYIFk8t_bym-9apiTWx-fZQKgRX51_v2-Um9zx7M8VZuf4XBm8NmJgCWzWbQ/exec';
+    }
 
-      const savedUrl = localStorage.getItem('suvitama_gas_url') || defaultUrl;
+    window.onload = function() {
+      const savedUrl = localStorage.getItem('suvitama_gas_url') || getDefaultGasUrl();
       localStorage.setItem('suvitama_gas_url', savedUrl);
       document.getElementById('gas-url').value = savedUrl;
       loadFromSheets();
@@ -216,7 +231,7 @@
 
     async function loadFromSheets() {
       const url = localStorage.getItem('suvitama_gas_url');
-      if (!url) return alert('Masukkan URL Web App terlebih dahulu!');
+      if (!url) return;
       document.getElementById('sync-status').innerText = 'Menyinkronkan Google Sheets...';
       try {
         const res = await fetch(url);
@@ -263,7 +278,7 @@
       document.getElementById('prev-total').innerText = fmtRp(tot);
     }
 
-        function handleImageUpload(ev) {
+    function handleImageUpload(ev) {
       const file = ev.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -284,15 +299,12 @@
       reader.readAsDataURL(file);
     }
 
-
-        async function runOCR(src) {
+    async function runOCR(src) {
       document.getElementById('ocr-progress-box').classList.remove('hidden');
       document.getElementById('ocr-badge').innerText = 'Memindai Angka...';
       try {
         const worker = await Tesseract.createWorker('eng');
-        await worker.setParameters({
-          tessedit_char_whitelist: '0123456789.'
-        });
+        await worker.setParameters({ tessedit_char_whitelist: '0123456789.' });
         document.getElementById('ocr-pct').innerText = '60%';
         document.getElementById('ocr-bar').style.width = '60%';
 
@@ -319,24 +331,18 @@
       }
     }
 
-
     async function saveKwhRecord() {
       const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
       const period = document.getElementById('billing-period').value;
       const awal = parseFloat(document.getElementById('input-awal').value) || 0;
       const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
       const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
-      const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
-      if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
-      const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
-      const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
-      const url = localStorage.getItem('suvitama_gas_url');
+const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
+if (akhir <= awal) return alert('kWh Akhir harus lebih besar dari kWh Awal!');
+const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64 };
+const url = localStorage.getItem('suvitama_gas_url');
 if (url) { await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }); setTimeout(loadFromSheets, 1500); }
-else {
-const terpakai = (akhir - awal) * fkm, jumlah = terpakai * tarif, ppej = jumlah * 0.024;
-kwhLogs.push(Object.assign({}, payload, { terpakai: terpakai, jumlah: jumlah, ppej: ppej, total: jumlah + ppej + 10000, photoUrl: currentPhotoBase64 }));
-renderKwhTable();
-}
 btn.disabled = false; btn.innerText = 'Simpan Data'; resetForm(); alert('Data tersimpan!');
 }
 function resetForm() {
@@ -364,9 +370,8 @@ const list = kwhLogs.filter(function(r) { return r.period === period && (current
 let tKwh = 0, tRp = 0, sRp = 0;
 const rows = list.map(function(r) {
 if (r.tipeMeter === 'TENANT') { tKwh += r.terpakai; tRp += r.total; } else { sRp += r.total; }
-const foto = r.photoUrl ? (r.photoUrl.indexOf('http') === 0 ? 'Drive' : 'Ada') : '-';
-return [r.property, '<b>' + r.panelId + '</b> (' + r.tenant + ')', r.noMeteran || '-', fmtNum(r.awal), '<b>' + fmtNum(r.akhir) + '</b>', r.fkm, fmtNum(r.terpakai), fmtRp(r.jumlah), fmtRp(r.ppej), fmtRp(r.materai), '<b>' + fmtRp(r.total) + '</b>', foto];
-
+const foto = r.photoUrl ? 'Drive' : '-';
+return [r.property, '' + r.panelId + ' (' + r.tenant + ')', r.noMeteran || '-', fmtNum(r.awal), '' + fmtNum(r.akhir) + '', r.fkm, fmtNum(r.terpakai), fmtRp(r.jumlah), fmtRp(r.ppej), fmtRp(r.materai), '' + fmtRp(r.total) + '', foto];
 });
 const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
 box.appendChild(buildTable(['Properti', 'Panel', 'Meteran', 'Awal', 'Akhir', 'FKM', 'Terpakai', 'Jumlah', 'PPEJ', 'Materai', 'Total', 'Foto'], rows));
@@ -387,12 +392,10 @@ if (!due) return alert('Pilih tanggal jatuh tempo.');
 const payload = { action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: due };
 const url = localStorage.getItem('suvitama_gas_url');
 if (url) { await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }); setTimeout(loadFromSheets, 1200); }
-else { legalItems.push(Object.assign({ id: String(Date.now()) }, payload)); renderLegalTable(); }
 }
 async function deleteLegalItem(id) {
 const url = localStorage.getItem('suvitama_gas_url');
 if (url) { await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); setTimeout(loadFromSheets, 1200); }
-else { legalItems = legalItems.filter(function(i) { return i.id !== id; }); renderLegalTable(); }
 }
 function renderLegalTable() {
 const today = new Date(); let u = 0, w = 0, s = 0;
@@ -400,7 +403,7 @@ const list = currentProperty === 'ALL' ? legalItems : legalItems.filter(function
 const rows = list.map(function(i) {
 const d = Math.ceil((new Date(i.due) - today) / 86400000);
 const b = d <= 30 ? (u++, 'Urgent H-' + d + '') : d <= 90 ? (w++, 'Persiapan H-' + d + '') : (s++, 'Aman');
-return [i.property, i.tenant, '<b>' + i.type + '</b>', i.cycle, i.due, d + ' hari', b, '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline">Hapus</button>'];
+return [i.property, i.tenant, '' + i.type + '', i.cycle, i.due, d + ' hari', b, 'Hapus'];
 });
 const box = document.getElementById('legal-table-container'); box.innerHTML = '';
 box.appendChild(buildTable(['Properti', 'Tenant', 'Dokumen', 'Siklus', 'Jatuh Tempo', 'Sisa', 'Status', 'Aksi'], rows));
@@ -408,6 +411,7 @@ document.getElementById('legal-urgent-count').innerText = u; document.getElement
 }
 function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
 </script>
 </body>
 </html>
