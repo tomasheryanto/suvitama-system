@@ -975,20 +975,6 @@
     }
 
     async function deleteUserAccount(uname) {
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) }); await loadFromSheets(); }
-showToast('User ' + uname + ' telah dihapus.');
-}
-function renderUsersTable() {
-const rows = appUsers.map(function(u) {
-const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : ''].filter(Boolean).join(', ');
-const btnEdit = 'Edit';
-const btnDel = u.username === 'admin' ? '' : 'Hapus';
-return ['' + u.username + '', u.password, u.role, izin || '-', btnEdit + btnDel];
-});
-const box = document.getElementById('users-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'Aksi'], rows));
-}
           const url = localStorage.getItem('suvitama_gas_url');
       if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) }); await loadFromSheets(); }
       showToast('User ' + uname + ' telah dihapus.');
@@ -1118,36 +1104,38 @@ box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'A
       showToast('Jadwal perizinan ditambahkan!');
     }
 
-    async function deleteLegalItem(id) {
-if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
-const url = localStorage.getItem('suvitama_gas_url');
-if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
-showToast('Data dihapus.');
-}
-function fmtYmLabel(ym) { const p = String(ym || '').split('-'); return p.length < 2 ? ym : (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0]; }
-function getReminderYm(ym) { const p = String(ym || '').split('-'); if (p.length < 2) return ym; let y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1; if (m === 0) { m = 12; y -= 1; } return y + '-' + (m < 10 ? '0' + m : m); }
-function renderLegalTable() {
-const now = new Date(), curYmIdx = now.getFullYear() * 12 + (now.getMonth() + 1);
-let u = 0, w = 0, s = 0;
-const list = legalItems.filter(function(i) { return i.cycle !== 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
-const canDel = canUserVerify();
-const rows = list.map(function(i) {
-const ym = String(i.due).substring(0, 7), p = ym.split('-'), targetIdx = (parseInt(p[0], 10) || 2027) * 12 + (parseInt(p[1], 10) || 1);
-const diffMonths = targetIdx - curYmIdx, remYm = getReminderYm(ym);
-let badge = '';
-if (diffMonths <= 0) { u++; badge = 'Jatuh Tempo Bulan Ini / Lewat'; }
-else if (diffMonths === 1) { w++; badge = '🔔 Reminder H-1 Bulan Aktif'; }
-else { s++; badge = 'Terjadwal (' + diffMonths + ' bln lagi)'; }
-const delBtn = canDel ? 'Hapus' : '-';
-return [i.property, i.tenant || '-', '' + i.type + '', i.cycle, '' + fmtYmLabel(remYm) + '', '' + fmtYmLabel(ym) + '', badge, delBtn];
-});
-const box = document.getElementById('legal-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Properti', 'Tenant / Objek', 'Jenis Perizinan', 'Siklus', 'Mulai Reminder (H-1 Bln)', 'Bulan Jatuh Tempo', 'Status', 'Aksi'], rows));
-document.getElementById('legal-urgent-count').innerText = u; document.getElementById('legal-warn-count').innerText = w; document.getElementById('legal-safe-count').innerText = s;
-}
-function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+        async function deleteLegalItem(id) {
+      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
+      showToast('Data dihapus.');
+    }
+
+    function fmtYmLabel(ym) { const p = String(ym || '').split('-'); return p.length < 2 ? ym : (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0]; }
+    function getReminderYm(ym) { const p = String(ym || '').split('-'); if (p.length < 2) return ym; let y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1; if (m === 0) { m = 12; y -= 1; } return y + '-' + (m < 10 ? '0' + m : m); }
+
+    function renderLegalTable() {
+      const now = new Date(), curYmIdx = now.getFullYear() * 12 + (now.getMonth() + 1);
+      let u = 0, w = 0, s = 0;
+      const list = legalItems.filter(function(i) { return i.cycle !== 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
+      const canDel = canUserVerify();
+      const rows = list.map(function(i) {
+        const ym = String(i.due).substring(0, 7), p = ym.split('-'), targetIdx = (parseInt(p[0], 10) || 2027) * 12 + (parseInt(p[1], 10) || 1);
+        const diffMonths = targetIdx - curYmIdx, remYm = getReminderYm(ym);
+        let badge = '';
+        if (diffMonths <= 0) { u++; badge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">Jatuh Tempo Bulan Ini / Lewat</span>'; }
+        else if (diffMonths === 1) { w++; badge = '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">🔔 Reminder H-1 Bulan Aktif</span>'; }
+        else { s++; badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Terjadwal (' + diffMonths + ' bln lagi)</span>'; }
+        const delBtn = canDel ? '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline">Hapus</button>' : '-';
+        return [i.property, i.tenant || '-', '<b>' + i.type + '</b>', i.cycle, '<b>' + fmtYmLabel(remYm) + '</b>', '<b>' + fmtYmLabel(ym) + '</b>', badge, delBtn];
+      });
+      const box = document.getElementById('legal-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Properti', 'Tenant / Objek', 'Jenis Perizinan', 'Siklus', 'Mulai Reminder (H-1 Bln)', 'Bulan Jatuh Tempo', 'Status', 'Aksi'], rows));
+      document.getElementById('legal-urgent-count').innerText = u; document.getElementById('legal-warn-count').innerText = w; document.getElementById('legal-safe-count').innerText = s;
+    }
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
   </script>
 </body>
 </html>
-
