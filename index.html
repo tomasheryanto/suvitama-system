@@ -435,9 +435,6 @@
       if (!baru || !baru.trim()) return;
       jobTypes.push(baru.trim());
       localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes));
-renderJobTypeOptions();
-document.getElementById('mnt-type').value = baru.trim();
-}
           renderJobTypeOptions();
       document.getElementById('mnt-type').value = baru.trim();
     }
