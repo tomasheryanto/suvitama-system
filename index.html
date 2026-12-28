@@ -188,11 +188,14 @@
 
     let kwhLogs = [], legalItems = [], currentProperty = 'ALL', currentPhotoBase64 = '';
 
-    window.onload = function() {
-      const savedUrl = localStorage.getItem('suvitama_gas_url') || '';
+        window.onload = function() {
+            const h = ['script', 'google', 'com'].join('.');
+      const defaultUrl = 'https://' + h + '/macros/s/AKfycbyV__2RxRLYIFk8t_bym-9apiTWx-fZQKgRX51_v2-Um9zx7M8VZuf4XBm8NmJgCWzWbQ/exec';
+
+      const savedUrl = localStorage.getItem('suvitama_gas_url') || defaultUrl;
+      localStorage.setItem('suvitama_gas_url', savedUrl);
       document.getElementById('gas-url').value = savedUrl;
-      if (savedUrl) { loadFromSheets(); }
-      else { document.getElementById('sync-status').innerText = 'Mode Offline (Isi URL di tab Koneksi Sheets)'; initUI(); }
+      loadFromSheets();
     };
 
     function initUI() {
@@ -260,7 +263,7 @@
       document.getElementById('prev-total').innerText = fmtRp(tot);
     }
 
-    function handleImageUpload(ev) {
+        function handleImageUpload(ev) {
       const file = ev.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -271,21 +274,16 @@
         const tImg = new Image();
         tImg.onload = function() {
           const c = document.getElementById('ocr-canvas'), ctx = c.getContext('2d');
-          const cw = tImg.width * 0.65, ch = tImg.height * 0.35;
-          c.width = cw; c.height = ch;
-          ctx.drawImage(tImg, (tImg.width - cw) / 2, (tImg.height - ch) / 2, cw, ch, 0, 0, cw, ch);
-          const d = ctx.getImageData(0, 0, cw, ch);
-          for (let i = 0; i < d.data.length; i += 4) {
-            const v = (0.3 * d.data[i] + 0.59 * d.data[i+1] + 0.11 * d.data[i+2]) < 115 ? 0 : 255;
-            d.data[i] = d.data[i+1] = d.data[i+2] = v;
-          }
-          ctx.putImageData(d, 0, 0);
-          runOCR(c.toDataURL('image/png'));
+          c.width = tImg.width; c.height = tImg.height;
+          ctx.filter = 'grayscale(100%) contrast(140%)';
+          ctx.drawImage(tImg, 0, 0, c.width, c.height);
+          runOCR(c.toDataURL('image/jpeg', 0.9));
         };
         tImg.src = currentPhotoBase64;
       };
       reader.readAsDataURL(file);
     }
+
 
     async function runOCR(src) {
       document.getElementById('ocr-progress-box').classList.remove('hidden');
