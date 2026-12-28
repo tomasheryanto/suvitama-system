@@ -278,62 +278,53 @@
       document.getElementById('prev-total').innerText = fmtRp(tot);
     }
 
-            function handleImageUpload(ev) {
+                function handleImageUpload(ev) {
       const file = ev.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        currentPhotoBase64 = e.target.result;
+        const rawBase64 = e.target.result;
         const img = document.getElementById('preview-img');
-        img.src = currentPhotoBase64; img.classList.remove('hidden');
+        img.src = rawBase64; img.classList.remove('hidden');
         document.getElementById('preview-placeholder').classList.add('hidden');
+
         const tImg = new Image();
         tImg.onload = function() {
           const c = document.getElementById('ocr-canvas'), ctx = c.getContext('2d');
-          // Area tengah luas (menghindari watermark bawah & kompas atas, tapi tetap memuat seluruh layar LCD)
-          const sx = tImg.width * 0.15, sy = tImg.height * 0.28;
-          const sw = tImg.width * 0.55, sh = tImg.height * 0.30;
-          c.width = sw * 2; c.height = sh * 2;
-          ctx.filter = 'grayscale(100%) brightness(115%) contrast(125%)';
-          ctx.drawImage(tImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
-          runOCR(c.toDataURL('image/png'));
+          const maxW = 1024;
+          const scale = tImg.width > maxW ? maxW / tImg.width : 1;
+          c.width = tImg.width * scale;
+          c.height = tImg.height * scale;
+          ctx.drawImage(tImg, 0, 0, c.width, c.height);
+          currentPhotoBase64 = c.toDataURL('image/jpeg', 0.85);
+          runGeminiOCR(currentPhotoBase64);
         };
-        tImg.src = currentPhotoBase64;
+        tImg.src = rawBase64;
       };
       reader.readAsDataURL(file);
     }
 
-    async function runOCR(src) {
+    async function runGeminiOCR(base64Img) {
+      const url = localStorage.getItem('suvitama_gas_url');
       document.getElementById('ocr-progress-box').classList.remove('hidden');
-      document.getElementById('ocr-badge').innerText = 'Memindai LCD...';
+      document.getElementById('ocr-pct').innerText = '50%';
+      document.getElementById('ocr-bar').style.width = '50%';
+      document.getElementById('ocr-badge').innerText = 'Membaca via AI Vision...';
+
       try {
-        const worker = await Tesseract.createWorker('eng');
-        await worker.setParameters({
-          tessedit_char_whitelist: '0123456789.',
-          tessedit_pageseg_mode: '6'
+        const res = await fetch(url, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'OCR_GEMINI', photoBase64: base64Img })
         });
-        document.getElementById('ocr-pct').innerText = '60%';
-        document.getElementById('ocr-bar').style.width = '60%';
-
-        const res = await worker.recognize(src);
-        await worker.terminate();
-
+        const data = await res.json();
         document.getElementById('ocr-pct').innerText = '100%';
         document.getElementById('ocr-bar').style.width = '100%';
 
-        const txt = res.data.text.replace(/\s+/g, ' ').trim();
-        document.getElementById('ocr-raw-box').classList.remove('hidden');
-        document.getElementById('ocr-raw-text').innerText = txt || '(Tidak terbaca)';
-
-        const awal = parseFloat(document.getElementById('input-awal').value) || 0;
-        // Ambil semua deret angka minimal 4 digit (termasuk desimal)
-        const nums = (txt.replace(/,/g, '.').match(/\d{4,7}(\.\d{1,2})?/g) || []).map(Number);
-        const valid = nums.filter(function(n) { return n >= awal && n <= (awal > 0 ? awal * 1.5 : 999999); });
-        const picked = valid.length ? valid[0] : (nums.length ? nums.sort(function(a, b) { return String(b).length - String(a).length; })[0] : '');
-
-        if (picked) {
-          document.getElementById('input-akhir').value = picked;
+        if (data.status === 'success' && data.angka) {
+          document.getElementById('ocr-raw-box').classList.remove('hidden');
+          document.getElementById('ocr-raw-text').innerText = data.angka;
+          document.getElementById('input-akhir').value = parseFloat(data.angka);
           recalcPreview();
-          document.getElementById('ocr-badge').innerText = 'Angka Terdeteksi ✓';
+          document.getElementById('ocr-badge').innerText = 'Terbaca Akurat ✓';
         } else {
           document.getElementById('ocr-badge').innerText = 'Koreksi Manual';
         }
@@ -383,7 +374,7 @@ const list = kwhLogs.filter(function(r) { return r.period === period && (current
 let tKwh = 0, tRp = 0, sRp = 0;
 const rows = list.map(function(r) {
 if (r.tipeMeter === 'TENANT') { tKwh += r.terpakai; tRp += r.total; } else { sRp += r.total; }
-const foto = r.photoUrl ? 'Drive' : '-';
+const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-blue-600 underline">Drive</a>' : '-';
 return [r.property, '' + r.panelId + ' (' + r.tenant + ')', r.noMeteran || '-', fmtNum(r.awal), '' + fmtNum(r.akhir) + '', r.fkm, fmtNum(r.terpakai), fmtRp(r.jumlah), fmtRp(r.ppej), fmtRp(r.materai), '' + fmtRp(r.total) + '', foto];
 });
 const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
@@ -416,7 +407,7 @@ const list = currentProperty === 'ALL' ? legalItems : legalItems.filter(function
 const rows = list.map(function(i) {
 const d = Math.ceil((new Date(i.due) - today) / 86400000);
 const b = d <= 30 ? (u++, 'Urgent H-' + d + '') : d <= 90 ? (w++, 'Persiapan H-' + d + '') : (s++, 'Aman');
-return [i.property, i.tenant, '' + i.type + '', i.cycle, i.due, d + ' hari', b, 'Hapus'];
+return [i.property, i.tenant, '<b>' + i.type + '</b>', i.cycle, i.due, d + ' hari', b, '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline">Hapus</button>'];
 });
 const box = document.getElementById('legal-table-container'); box.innerHTML = '';
 box.appendChild(buildTable(['Properti', 'Tenant', 'Dokumen', 'Siklus', 'Jatuh Tempo', 'Sisa', 'Status', 'Aksi'], rows));
