@@ -278,7 +278,7 @@
       document.getElementById('prev-total').innerText = fmtRp(tot);
     }
 
-        function handleImageUpload(ev) {
+            function handleImageUpload(ev) {
       const file = ev.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -289,13 +289,13 @@
         const tImg = new Image();
         tImg.onload = function() {
           const c = document.getElementById('ocr-canvas'), ctx = c.getContext('2d');
-          // Fokus potong hanya bagian tengah (mengabaikan watermark timestamp bawah & kompas atas)
-          const sx = tImg.width * 0.22, sy = tImg.height * 0.35;
-          const sw = tImg.width * 0.42, sh = tImg.height * 0.22;
+          // Area tengah luas (menghindari watermark bawah & kompas atas, tapi tetap memuat seluruh layar LCD)
+          const sx = tImg.width * 0.15, sy = tImg.height * 0.28;
+          const sw = tImg.width * 0.55, sh = tImg.height * 0.30;
           c.width = sw * 2; c.height = sh * 2;
-          ctx.filter = 'grayscale(100%) contrast(160%)';
+          ctx.filter = 'grayscale(100%) brightness(115%) contrast(125%)';
           ctx.drawImage(tImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
-          runOCR(c.toDataURL('image/jpeg', 0.95));
+          runOCR(c.toDataURL('image/png'));
         };
         tImg.src = currentPhotoBase64;
       };
@@ -307,7 +307,10 @@
       document.getElementById('ocr-badge').innerText = 'Memindai LCD...';
       try {
         const worker = await Tesseract.createWorker('eng');
-        await worker.setParameters({ tessedit_char_whitelist: '0123456789.' });
+        await worker.setParameters({
+          tessedit_char_whitelist: '0123456789.',
+          tessedit_pageseg_mode: '6'
+        });
         document.getElementById('ocr-pct').innerText = '60%';
         document.getElementById('ocr-bar').style.width = '60%';
 
@@ -322,8 +325,8 @@
         document.getElementById('ocr-raw-text').innerText = txt || '(Tidak terbaca)';
 
         const awal = parseFloat(document.getElementById('input-awal').value) || 0;
-        const nums = (txt.replace(/,/g, '.').match(/\d{3,7}(\.\d{1,2})?/g) || []).map(Number);
-        // Pilih angka yang logis (di atas kWh Awal dan tidak melompat tidak wajar)
+        // Ambil semua deret angka minimal 4 digit (termasuk desimal)
+        const nums = (txt.replace(/,/g, '.').match(/\d{4,7}(\.\d{1,2})?/g) || []).map(Number);
         const valid = nums.filter(function(n) { return n >= awal && n <= (awal > 0 ? awal * 1.5 : 999999); });
         const picked = valid.length ? valid[0] : (nums.length ? nums.sort(function(a, b) { return String(b).length - String(a).length; })[0] : '');
 
@@ -338,6 +341,7 @@
         document.getElementById('ocr-badge').innerText = 'Input Manual';
       }
     }
+
 
 
     async function saveKwhRecord() {
