@@ -462,7 +462,16 @@
                 <button type="button" onclick="playBellSound()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap">🔊 Coba</button>
               </div>
             </div>
-
+            
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Pengaturan Google Calendar saat Selesai</h2>
+              <p class="text-xs text-slate-500">Tentukan apa yang terjadi di Google Calendar ketika pekerjaan selesai:</p>
+              <select id="gcal-done-mode" onchange="localStorage.setItem('suvitama_gcal_done', this.value); showToast('Pengaturan Google Calendar disimpan!');" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                <option value="UPDATE">Ubah Judul Jadi [SELESAI ✓] di Kalender</option>
+                <option value="DELETE">Hapus Otomatis dari Google Calendar (Web Tetap Ada)</option>
+              </select>
+            </div>
+            
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
               <h2 class="font-bold text-sm">Koneksi Google Apps Script</h2>
               <input type="url" id="gas-url" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
@@ -573,6 +582,9 @@
       const savedSound = localStorage.getItem('suvitama_sound_type') || 'DINGDONG';
       const selSound = document.getElementById('sound-type-select');
       if (selSound) selSound.value = savedSound;
+     
+      const selGcal = document.getElementById('gcal-done-mode');
+      if (selGcal) selGcal.value = localStorage.getItem('suvitama_gcal_done') || 'UPDATE';
 
       const todayStr = new Date().toISOString().split('T')[0];
       const curYm = todayStr.substring(0, 7);
@@ -1188,8 +1200,8 @@
       const btn = document.getElementById('btn-submit-complete'); btn.disabled = true; btn.innerText = 'Mengunggah Foto...';
       const url = localStorage.getItem('suvitama_gas_url');
       if (url) {
-        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'COMPLETE_WORK', rowNum: rowNum, tglSelesai: tglSelesai, fotoSebelumBase64: fotoSebelumBase64, fotoSesudahBase64: fotoSesudahBase64 }) });
-        await loadFromSheets();
+   const delGcal = (localStorage.getItem('suvitama_gcal_done') || 'UPDATE') === 'DELETE';
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'COMPLETE_WORK', rowNum: rowNum, tglSelesai: tglSelesai, fotoSebelumBase64: fotoSebelumBase64, fotoSesudahBase64: fotoSesudahBase64, deleteGcalOnDone: delGcal }) });
       }
       btn.disabled = false; btn.innerText = '✓ Simpan Selesai & Foto';
       closeCompleteWorkPanel();
