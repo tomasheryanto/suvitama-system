@@ -1131,6 +1131,114 @@ showToast('Invoice PDAM terbaca otomatis!');
       closeCompleteWorkPanel();
       showToast('Pekerjaan selesai & Foto Sebelum + Sesudah tersimpan!');
     }
+    async function exportMaintPdfReport() {
+      const dFrom = document.getElementById('pdf-date-from').value;
+      const dTo = document.getElementById('pdf-date-to').value;
+      if (!dFrom || !dTo) return showToast('Pilih rentang Dari Tanggal dan Sampai Tanggal!', true);
+
+      const filtered = legalItems.filter(function(i) {
+        if (i.cycle !== 'MAINTENANCE') return false;
+        if (currentProperty !== 'ALL' && i.property !== currentProperty) return false;
+        const refDate = String(i.tglSelesai || i.due).substring(0, 10);
+        return refDate >= dFrom && refDate <= dTo;
+      });
+      if (!filtered.length) return showToast('Tidak ada data pekerjaan pada rentang tanggal tersebut.', true);
+
+      const btn = document.getElementById('btn-export-maint-pdf');
+      btn.disabled = true; btn.innerText = 'Menyiapkan PDF & Foto...';
+
+      const allUrls = [];
+      filtered.forEach(function(item) {
+        if (item.fotoSebelum) allUrls.push(item.fotoSebelum);
+        if (item.fotoSesudah) allUrls.push(item.fotoSesudah);
+      });
+
+      let imgMap = {};
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url && allUrls.length) {
+        try {
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'GET_IMAGES_BASE64', urls: allUrls }) });
+          const data = await res.json();
+          if (data.status === 'success') imgMap = data.images || {};
+        } catch (e) {}
+      }
+
+      btn.disabled = false; btn.innerText = '📄 Cetak Laporan PDF (Dengan Foto)';
+
+      let cardsHtml = '';
+      filtered.forEach(function(item, idx) {
+        const b64Seb = item.fotoSebelum ? imgMap[item.fotoSebelum] : '';
+        const b64Ses = item.fotoSesudah ? imgMap[item.fotoSesudah] : '';
+        cardsHtml += '<div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:16px; page-break-inside:avoid;">' +
+          '<div style="display:flex; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">' +
+          '<div><b>' + (idx + 1) + '. [' + item.property + '] ' + item.type + '</b><br><span style="font-size:11px; color:#475569;">Tenant / Area: ' + (item.tenant || '-') + '</span></div>' +
+          '<div style="text-align:right; font-size:11px;">Tgl Rencana: <b>' + String(item.due).substring(0, 10) + '</b><br>Tgl Selesai: <b>' + String(item.tglSelesai || '-').substring(0, 10) + '</b><br>Status: <b>' + (item.statusKerja || 'Rencana') + '</b></div>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">' +
+          '<div style="text-align:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"><div style="font-size:11px; font-weight:bold; color:#b91c1c; margin-bottom:6px;">FOTO SEBELUM</div>' + (b64Seb ? '<img src="' + b64Seb + '" style="max-height:210px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:40px 0; color:#94a3b8; font-size:11px;">Belum ada foto</div>') + '</div>' +
+          '<div style="text-align:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"><div style="font-size:11px; font-weight:bold; color:#047857; margin-bottom:6px;">FOTO SESUDAH</div>' + (b64Ses ? '<img src="' + b64Ses + '" style="max-height:210px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:40px 0; color:#94a3b8; font-size:11px;">Belum ada foto</div>') + '</div>' +
+          '</div></div>';
+      });
+
+      const win = window.open('', '_blank');
+      win.document.write('<html><head><title>Laporan Pekerjaan PT Suvitama (' + dFrom + ' s/d ' + dTo + ')</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}@media print{.no-print{display:none;}}</style></head><body>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #059669; padding-bottom:12px; margin-bottom:18px;">' +
+        '<div><h2 style="margin:0; color:#059669;">PT SUVITAMA — LAPORAN HASIL PERAWATAN &amp; PERBAIKAN</h2><p style="margin:4px 0 0; font-size:12px; color:#475569;">Properti: <b>' + (currentProperty === 'ALL' ? 'Semua Properti' : currentProperty) + '</b> • Periode: <b>' + dFrom + '</b> s/d <b>' + dTo + '</b></p></div>' +
+        '<button class="no-print" onclick="window.print()" style="background:#059669; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:bold; cursor:pointer;">🖨️ Simpan / Cetak PDF</button>' +
+        '</div>' + cardsHtml + '</body></html>');
+      win.document.close();
+      setTimeout(function() { win.print(); }, 600);
+    }
+
+    function renderMaintCalendar() {
+      const ym = document.getElementById('maint-cal-month').value || '2026-12';
+      const parts = ym.split('-'), year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
+      const firstDay = new Date(year, month - 1, 1).getDay(), daysInMonth = new Date(year, month, 0).getDate();
+      const allMaint = legalItems.filter(function(i) { return i.cycle === 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
+      let gridHtml = '';
+      for (let b = 0; b < firstDay; b++) gridHtml += '<div class="border border-slate-100 rounded-xl p-2 bg-slate-50/70 min-h-[75px]"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = ym + '-' + (day < 10 ? '0' + day : day);
+        const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
+        let evHtml = '';
+        dayEvents.forEach(function(ev) {
+          const isDone = ev.statusKerja && ev.statusKerja.indexOf('Selesai') !== -1;
+          const clr = isDone ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-800 border border-blue-200';
+          evHtml += '<div class="mt-1 px-1.5 py-0.5 rounded-md ' + clr + ' text-[10px] font-semibold leading-tight">' + ev.property + ': ' + ev.type + '</div>';
+        });
+        gridHtml += '<div class="border border-slate-200/80 rounded-xl p-1.5 bg-white min-h-[75px]"><span class="text-xs font-bold text-slate-700">' + day + '</span>' + evHtml + '</div>';
+      }
+      document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
+
+      const canDel = canUserVerify();
+      const rows = allMaint.map(function(i) {
+        const isDone = i.statusKerja && i.statusKerja.indexOf('Selesai') !== -1;
+        const safeTitle = (i.property + ' — ' + i.type).replace(/'/g, '');
+        const fotoHtml = isDone
+          ? ((i.fotoSebelum ? '<a href="' + i.fotoSebelum + '" target="_blank" class="text-blue-600 underline font-semibold">Sebelum</a>' : '-') + ' | ' + (i.fotoSesudah ? '<a href="' + i.fotoSesudah + '" target="_blank" class="text-emerald-600 underline font-semibold">Sesudah</a>' : '-'))
+          : '<button onclick="openCompleteWorkPanel(' + i.rowNum + ',\'' + safeTitle + '\')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold">✓ Selesaikan &amp; Upload Foto</button>';
+        const st = isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Selesai ✓</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Rencana</span>';
+        const delBtn = canDel ? '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline ml-2">Hapus</button>' : '';
+        return [i.property, i.tenant || '-', '<b>' + i.type + '</b>', '<b>' + String(i.due).substring(0, 10) + '</b>', String(i.tglSelesai || '-').substring(0, 10), fotoHtml, st + delBtn];
+      });
+      const box = document.getElementById('maint-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Properti', 'Tenant / Area', 'Jenis Pekerjaan', 'Tgl Rencana', 'Tgl Selesai', 'Dokumentasi Foto', 'Status / Aksi'], rows));
+    }
+
+    async function addLegalItem() {
+      const parts = document.getElementById('leg-type').value.split('|'), dueYm = document.getElementById('leg-due').value;
+      if (!dueYm) return showToast('Pilih bulan jatuh tempo.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm }) }); await loadFromSheets(); }
+      showToast('Jadwal perizinan ditambahkan!');
+    }
+
+    async function deleteLegalItem(id) {
+      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
+      showToast('Data dihapus.');
+    }
 
     function fmtYmLabel(ym) { const p = String(ym || '').split('-'); return p.length < 2 ? ym : (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0]; }
     function getReminderYm(ym) { const p = String(ym || '').split('-'); if (p.length < 2) return ym; let y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1; if (m === 0) { m = 12; y -= 1; } return y + '-' + (m < 10 ? '0' + m : m); }
