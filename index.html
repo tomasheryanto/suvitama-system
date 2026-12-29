@@ -422,7 +422,7 @@
               <h2 id="adm-form-title" class="font-bold text-sm">Buat Akun User Baru</h2>
               <button id="btn-cancel-edit-user" onclick="resetUserForm()" class="hidden text-xs text-rose-600 underline font-semibold">Batal Edit</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div><label class="block text-xs font-semibold mb-1">Username</label><input type="text" id="adm-u-name" placeholder="Misal: budi" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold mb-1">Password</label><input type="text" id="adm-u-pass" placeholder="Misal: 12345" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" /></div>
               <div>
@@ -433,11 +433,9 @@
                 </select>
               </div>
             </div>
-            <div class="flex flex-wrap gap-4 text-xs pt-1">
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-kwh" checked /> Listrik &amp; Air (Artha)</label>
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-maint" checked /> Perawatan &amp; Perbaikan</label>
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-legal" /> Perizinan Gedung</label>
-              <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-verify" /> Verifikasi &amp; Hapus</label>
+            <div>
+              <label class="block text-xs font-semibold text-blue-700 mb-1">Email Google Calendar (Opsional — Auto Sync Kalender HP User)</label>
+              <input type="email" id="adm-u-email" placeholder="Contoh: teknisi@gmail.com (Kosongkan jika user ini tidak perlu sync kalender)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-blue-50/30" />
             </div>
             <button id="btn-save-user" onclick="saveUserAccount()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan Akun User</button>
             <div id="users-table-container" class="pt-3 border-t overflow-x-auto"></div>
@@ -1045,12 +1043,13 @@
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tagihan'); XLSX.writeFile(wb, 'Tagihan_Suvitama_' + period + '.xlsx');
     }
 
-    function editUserAccount(uname) {
+      function editUserAccount(uname) {
       const u = appUsers.find(function(x) { return x.username === uname; }); if (!u) return;
       document.getElementById('adm-form-title').innerText = 'Edit Akun User: ' + u.username;
       document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
       const inpName = document.getElementById('adm-u-name'); inpName.value = u.username; inpName.readOnly = true; inpName.classList.add('bg-slate-100');
       document.getElementById('adm-u-pass').value = u.password; document.getElementById('adm-u-role').value = u.role;
+      document.getElementById('adm-u-email').value = u.email || '';
       document.getElementById('adm-p-kwh').checked = u.permKwh; document.getElementById('adm-p-maint').checked = u.permMaint;
       document.getElementById('adm-p-legal').checked = u.permLegal; document.getElementById('adm-p-verify').checked = u.permVerify;
       document.getElementById('btn-save-user').innerText = 'Update Akun User';
@@ -1061,6 +1060,7 @@
       document.getElementById('btn-cancel-edit-user').classList.add('hidden');
       const inpName = document.getElementById('adm-u-name'); inpName.value = ''; inpName.readOnly = false; inpName.classList.remove('bg-slate-100');
       document.getElementById('adm-u-pass').value = ''; document.getElementById('adm-u-role').value = 'USER';
+      document.getElementById('adm-u-email').value = '';
       document.getElementById('adm-p-kwh').checked = true; document.getElementById('adm-p-maint').checked = true;
       document.getElementById('adm-p-legal').checked = false; document.getElementById('adm-p-verify').checked = false;
       document.getElementById('btn-save-user').innerText = 'Simpan Akun User';
@@ -1069,7 +1069,15 @@
     async function saveUserAccount() {
       const uname = document.getElementById('adm-u-name').value.trim(), upass = document.getElementById('adm-u-pass').value.trim();
       if (!uname || !upass) return showToast('Isi Username dan Password!', true);
-      const payload = { action: 'SAVE_USER', username: uname, password: upass, role: document.getElementById('adm-u-role').value, permKwh: document.getElementById('adm-p-kwh').checked, permMaint: document.getElementById('adm-p-maint').checked, permLegal: document.getElementById('adm-p-legal').checked, permVerify: document.getElementById('adm-p-verify').checked };
+      const payload = {
+        action: 'SAVE_USER', username: uname, password: upass,
+        role: document.getElementById('adm-u-role').value,
+        email: document.getElementById('adm-u-email').value.trim(),
+        permKwh: document.getElementById('adm-p-kwh').checked,
+        permMaint: document.getElementById('adm-p-maint').checked,
+        permLegal: document.getElementById('adm-p-legal').checked,
+        permVerify: document.getElementById('adm-p-verify').checked
+      };
       const url = localStorage.getItem('suvitama_gas_url');
       if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
       resetUserForm(); showToast('Akun user ' + uname + ' berhasil disimpan!');
@@ -1086,10 +1094,11 @@
         const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : ''].filter(Boolean).join(', ');
         const btnEdit = '<button onclick="editUserAccount(\'' + u.username + '\')" class="text-blue-600 underline font-semibold mr-2">Edit</button>';
         const btnDel = u.username === 'admin' ? '' : '<button onclick="deleteUserAccount(\'' + u.username + '\')" class="text-rose-600 underline">Hapus</button>';
-        return ['<b>' + u.username + '</b>', u.password, u.role, izin || '-', btnEdit + btnDel];
+        const emailBadge = u.email ? '<span class="text-blue-700 font-semibold">' + u.email + '</span>' : '<span class="text-slate-400">Nonaktif</span>';
+        return ['<b>' + u.username + '</b>', u.password, u.role, emailBadge, izin || '-', btnEdit + btnDel];
       });
       const box = document.getElementById('users-table-container'); box.innerHTML = '';
-      box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'Aksi'], rows));
+      box.appendChild(buildTable(['Username', 'Password', 'Role', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
     }
       
     function updateTenantOptions() {
