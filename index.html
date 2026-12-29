@@ -8,8 +8,6 @@
     document.write('<scr' + 'ipt src="https://cdn.' + 'tailwindcss.com"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://cdn.' + 'jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></scr' + 'ipt>');
   </script>
-
-
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     .login-bg { background: radial-gradient(circle at top left, #e0f2fe 0%, #f1f5f9 45%, #ecfdf5 100%); }
@@ -24,7 +22,7 @@
 
   <div id="toast-box" class="hidden fixed top-4 right-4 z-50 max-w-sm bg-white text-slate-900 px-4 py-3 rounded-xl shadow-xl border-l-4 border-emerald-600 text-xs font-semibold"></div>
 
-  <!-- LAYAR LOGIN MENYATU -->
+  <!-- LAYAR LOGIN -->
   <div id="login-screen" class="min-h-screen login-bg flex items-center justify-center px-4">
     <div class="bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white max-w-md w-full p-8 space-y-6">
       <div class="text-center space-y-2">
@@ -86,7 +84,6 @@
         </div>
         <button onclick="document.getElementById('reminder-alert-bar').classList.add('hidden')" class="text-xs text-amber-800 underline font-semibold">Tutup</button>
       </div>
-
       <!-- TAB 1: LISTRIK KWH & BUKTI INVOICE PLN -->
       <section id="view-kwh" class="space-y-6">
         <div id="no-kwh-banner" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3 shadow-sm">
@@ -106,8 +103,7 @@
               <button onclick="exportKwhExcel()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-1.5 rounded-lg">Export Excel</button>
             </div>
           </div>
-             
-          <!-- SCAN & FORM INPUT KWH -->
+
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
               <div class="flex justify-between items-center">
@@ -160,15 +156,17 @@
             </div>
           </div>
 
-          <!-- REKONSILIASI BUKTI INVOICE PLN (197 KVA & 53 KVA) -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <div>
-              <h3 class="font-bold text-sm">Upload Bukti Invoice Resmi PLN (2 KVA)</h3>
-              <p class="text-xs text-slate-500">Unggah foto invoice dari PLN untuk dicocokkan dengan pencatatan meteran lapangan</p>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-bold text-sm">Upload Bukti Invoice Resmi PLN (PDF / Gambar • Auto-Deteksi 197 kVA &amp; 53 kVA)</h3>
+                <p class="text-xs text-slate-500">Pilih file PDF atau foto invoice PLN — sistem otomatis mendeteksi kVA, nominal, dan IDPEL</p>
+              </div>
+              <span id="inv-pln-ai-status" class="text-[11px] font-semibold text-blue-700"></span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
               <div>
-                <label class="block text-xs font-semibold mb-1">Daya Meteran PLN</label>
+                <label class="block text-xs font-semibold mb-1">Daya Meteran PLN (Auto)</label>
                 <select id="inv-pln-type" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold bg-white">
                   <option value="PLN Utama 197.000 VA (197 kVA)">PLN Utama 197.000 VA (197 kVA)</option>
                   <option value="PLN Utama 53.000 VA (53 kVA)">PLN Utama 53.000 VA (53 kVA)</option>
@@ -176,15 +174,15 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold mb-1">Nominal Tagihan Invoice (Rp)</label>
-                <input type="number" id="inv-pln-nominal" placeholder="Misal: 45000000" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" />
+                <input type="number" id="inv-pln-nominal" placeholder="Otomatis terisi..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold" />
               </div>
               <div>
                 <label class="block text-xs font-semibold mb-1">Catatan / No. IDPEL</label>
-                <input type="text" id="inv-pln-note" placeholder="Keterangan pencocokan..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" />
+                <input type="text" id="inv-pln-note" placeholder="Otomatis terisi..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-blue-700 mb-1">Foto / Scan Invoice PLN</label>
-                <input type="file" id="inv-pln-file" accept="image/*" onchange="handleInvoiceFile(event, 'PLN')" class="w-full text-xs border border-slate-200 rounded-lg p-1 bg-white" />
+                <label class="block text-xs font-semibold text-blue-700 mb-1">File PDF / Foto Invoice PLN</label>
+                <input type="file" id="inv-pln-file" accept="image/*,.pdf,application/pdf" onchange="handleInvoiceFile(event, 'PLN')" class="w-full text-xs border border-slate-200 rounded-lg p-1 bg-white" />
               </div>
               <button id="btn-save-inv-pln" onclick="saveInvoiceRecord('PLN')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 rounded-lg">Upload Invoice PLN</button>
             </div>
@@ -200,6 +198,7 @@
           </div>
         </div>
       </section>
+
       <!-- TAB 2: AIR M3 (KHUSUS BEBAN SUVITAMA) & INVOICE PDAM -->
       <section id="view-air" class="hidden space-y-6">
         <div id="no-air-banner" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3 shadow-sm">
@@ -262,14 +261,17 @@
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <div>
-              <h3 class="font-bold text-sm">Upload Bukti Invoice Resmi PDAM</h3>
-              <p class="text-xs text-slate-500">Unggah foto tagihan PDAM saat sudah terbit untuk pencocokan &amp; referensi tarif</p>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-bold text-sm">Upload Bukti Invoice Resmi PDAM (PDF / Gambar)</h3>
+                <p class="text-xs text-slate-500">Pilih file PDF atau foto tagihan PDAM — otomatis membaca nominal &amp; nomor pelanggan</p>
+              </div>
+              <span id="inv-pdam-ai-status" class="text-[11px] font-semibold text-sky-700"></span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-              <div><label class="block text-xs font-semibold mb-1">Nominal Tagihan PDAM (Rp)</label><input type="number" id="inv-pdam-nominal" placeholder="Misal: 3500000" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" /></div>
-              <div><label class="block text-xs font-semibold mb-1">Catatan / No. Pelanggan</label><input type="text" id="inv-pdam-note" placeholder="Keterangan tagihan PDAM..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-sky-700 mb-1">Foto / Scan Invoice PDAM</label><input type="file" id="inv-pdam-file" accept="image/*" onchange="handleInvoiceFile(event, 'PDAM')" class="w-full text-xs border border-slate-200 rounded-lg p-1 bg-white" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Nominal Tagihan PDAM (Rp)</label><input type="number" id="inv-pdam-nominal" placeholder="Otomatis terisi..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Catatan / No. Pelanggan</label><input type="text" id="inv-pdam-note" placeholder="Otomatis terisi..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-sky-700 mb-1">File PDF / Foto Invoice PDAM</label><input type="file" id="inv-pdam-file" accept="image/*,.pdf,application/pdf" onchange="handleInvoiceFile(event, 'PDAM')" class="w-full text-xs border border-slate-200 rounded-lg p-1 bg-white" /></div>
               <button id="btn-save-inv-pdam" onclick="saveInvoiceRecord('PDAM')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2 rounded-lg">Upload Invoice PDAM</button>
             </div>
             <div id="inv-pdam-table" class="overflow-x-auto"></div>
@@ -281,8 +283,7 @@
           </div>
         </div>
       </section>
-
-      <!-- TAB 3: PERAWATAN, MAINTENANCE & PERBAIKAN (RENCANA DI ATAS KALENDER) -->
+      <!-- TAB 3: PERAWATAN, MAINTENANCE & PERBAIKAN -->
       <section id="view-maint" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <div>
@@ -355,6 +356,24 @@
             <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
           </div>
           <div id="daily-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Cetak Laporan PDF Hasil Pekerjaan (Beserta Gambar Foto)</h3>
+            <p class="text-xs text-slate-500">Pilih rentang tanggal — gambar Foto Sebelum &amp; Sesudah langsung tercetak di dalam PDF</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+              <input type="date" id="pdf-date-from" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+              <input type="date" id="pdf-date-to" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50" />
+            </div>
+            <button id="btn-export-maint-pdf" onclick="exportMaintPdfReport()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm">📄 Cetak Laporan PDF (Dengan Foto)</button>
+          </div>
         </div>
 
         <div id="maint-table-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto"></div>
@@ -433,7 +452,6 @@
       </section>
     </main>
   </div>
-
   <script>
     const ALL_PROPERTIES = ['ALL', 'ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'];
     const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -508,15 +526,14 @@
       document.getElementById('billing-period').value = curYm;
       document.getElementById('air-period').value = curYm;
       document.getElementById('maint-cal-month').value = curYm;
+      document.getElementById('pdf-date-from').value = curYm + '-01';
+      document.getElementById('pdf-date-to').value = todayStr;
 
       renderJobTypeOptions();
       updateTenantOptions();
       await loadFromSheets();
 
-      // AUTO-SYNC REAL-TIME SETIAP 8 DETIK (LANGSUNG UPDATE TABEL & KALENDER TANPA REFRESH)
-      setInterval(function() {
-        if (currentUser) loadFromSheets(true);
-      }, 8000);
+      setInterval(function() { if (currentUser) loadFromSheets(true); }, 8000);
     };
 
     function doLogin() {
@@ -552,26 +569,20 @@
       initUI();
       checkUserReminders();
     }
-
     function checkUserReminders() {
       const todayStr = new Date().toISOString().split('T')[0];
       const now = new Date();
       const curYmIdx = now.getFullYear() * 12 + (now.getMonth() + 1);
-
-      const dueJobs = legalItems.filter(function(i) {
-        return i.cycle === 'MAINTENANCE' && (!i.statusKerja || i.statusKerja.indexOf('Selesai') === -1) && String(i.due).substring(0, 10) <= todayStr;
-      });
+      const dueJobs = legalItems.filter(function(i) { return i.cycle === 'MAINTENANCE' && (!i.statusKerja || i.statusKerja.indexOf('Selesai') === -1) && String(i.due).substring(0, 10) <= todayStr; });
       const dueLegals = legalItems.filter(function(i) {
         if (i.cycle === 'MAINTENANCE') return false;
         const p = String(i.due).substring(0, 7).split('-');
         const targetIdx = (parseInt(p[0], 10) || 2027) * 12 + (parseInt(p[1], 10) || 1);
         return (targetIdx - curYmIdx) <= 1;
       });
-
       const msgs = [];
       if (dueJobs.length) msgs.push(dueJobs.length + ' Rencana Pekerjaan jatuh tempo hari ini/belum selesai');
       if (dueLegals.length) msgs.push(dueLegals.length + ' Dokumen Perizinan memasuki masa pengingat (H-1 Bulan / Jatuh Tempo)');
-
       if (msgs.length) {
         document.getElementById('reminder-alert-text').innerText = msgs.join(' • ');
         document.getElementById('reminder-alert-bar').classList.remove('hidden');
@@ -584,23 +595,12 @@
       const noUtil = (prop === 'GAHARU' || prop === 'KARTIKA' || prop === 'PERMATA');
       document.getElementById('tab-kwh').classList.toggle('hidden', noUtil);
       document.getElementById('tab-air').classList.toggle('hidden', noUtil);
-      if (prop !== 'ALL') {
-        document.getElementById('leg-prop').value = prop;
-        document.getElementById('mnt-prop').value = prop;
-        updateTenantOptions();
-      }
+      if (prop !== 'ALL') { document.getElementById('leg-prop').value = prop; document.getElementById('mnt-prop').value = prop; updateTenantOptions(); }
       if (noUtil) switchTab('maint');
       initUI();
     }
 
-    function refreshAllViews() {
-      renderKwhTable();
-      renderAirTable();
-      renderInvoiceList();
-      renderMaintCalendar();
-      renderLegalTable();
-      renderUsersTable();
-    }
+    function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderLegalTable(); renderUsersTable(); }
 
     function initUI() {
       document.getElementById('property-filter-bar').innerHTML = ALL_PROPERTIES.map(function(p) {
@@ -612,18 +612,14 @@
       document.getElementById('no-kwh-banner').classList.toggle('hidden', !noUtil);
       document.getElementById('kwh-main-area').classList.toggle('hidden', noUtil);
       document.getElementById('no-kwh-prop-name').innerText = currentProperty;
-
       document.getElementById('no-air-banner').classList.toggle('hidden', !noUtil);
       document.getElementById('air-main-area').classList.toggle('hidden', noUtil);
 
-      
       const sel = document.getElementById('panel-select');
-
-          const prevSelected = sel.value;
+      const prevSelected = sel.value;
       const filtered = currentProperty === 'ALL' ? masterPanels : masterPanels.filter(function(p) { return p.property === currentProperty; });
       sel.innerHTML = filtered.map(function(p) { return '<option value="' + p.panelId + '">[' + p.property + '] ' + p.panelId + ' — ' + p.tenant + '</option>'; }).join('');
       if (prevSelected && filtered.some(function(p) { return p.panelId === prevSelected; })) sel.value = prevSelected;
-
       onPanelChange();
       refreshAllViews();
     }
@@ -642,14 +638,9 @@
           const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           document.getElementById('sync-status').innerText = 'Auto-Sync Aktif (' + jam + ') • ' + masterPanels.length + ' Panel';
           document.getElementById('login-status').innerText = 'Siap login (' + appUsers.length + ' user terdaftar)';
-          if (currentUser) {
-            if (!document.getElementById('input-akhir').value) onPanelChange();
-            refreshAllViews();
-          }
+          if (currentUser) { if (!document.getElementById('input-akhir').value) onPanelChange(); refreshAllViews(); }
         }
-      } catch (e) {
-        if (!isSilent) document.getElementById('sync-status').innerText = 'Gagal Koneksi Sheets';
-      }
+      } catch (e) { if (!isSilent) document.getElementById('sync-status').innerText = 'Gagal Koneksi Sheets'; }
     }
 
     function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); showToast('URL Sheets disimpan!'); }
@@ -695,6 +686,12 @@
     }
 
     function compressImageToBase64(file, callback) {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        const reader = new FileReader();
+        reader.onload = function(e) { callback(e.target.result, e.target.result); };
+        reader.readAsDataURL(file);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function(e) {
         const tImg = new Image();
@@ -731,12 +728,38 @@
 
     function handleInvoiceFile(ev, jenis) {
       const file = ev.target.files[0]; if (!file) return;
-      compressImageToBase64(file, function(b64) {
-        if (jenis === 'PLN') invPlnBase64 = b64;
-        else invPdamBase64 = b64;
-      });
-    }
-
+      compressImageToBase64(file, async function(b64) {
+        if (jenis === 'PLN') {
+          invPlnBase64 = b64;
+          document.getElementById('inv-pln-ai-status').innerText = 'AI membaca PDF/Foto PLN...';
+        } else {
+          invPdamBase64 = b64;
+          document.getElementById('inv-pdam-ai-status').innerText = 'AI membaca PDF/Foto PDAM...';
+        }
+        const url = localStorage.getItem('suvitama_gas_url');
+        if (!url) return;
+        try {
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'OCR_INVOICE', photoBase64: b64, group: jenis }) });
+          const data = await res.json();
+          if (data.status === 'success') {
+            if (jenis === 'PLN') {
+              if (data.kva && String(data.kva).indexOf('53') !== -1) document.getElementById('inv-pln-type').value = 'PLN Utama 53.000 VA (53 kVA)';
+              else if (data.kva && String(data.kva).indexOf('197') !== -1) document.getElementById('inv-pln-type').value = 'PLN Utama 197.000 VA (197 kVA)';
+if (data.nominal > 0) document.getElementById('inv-pln-nominal').value = data.nominal;
+if (data.catatan) document.getElementById('inv-pln-note').value = data.catatan;
+document.getElementById('inv-pln-ai-status').innerText = 'Auto-Terbaca ✓ (' + document.getElementById('inv-pln-type').value + ')';
+showToast('Invoice PLN terbaca otomatis: ' + document.getElementById('inv-pln-type').value);
+} else {
+if (data.nominal > 0) document.getElementById('inv-pdam-nominal').value = data.nominal;
+if (data.catatan) document.getElementById('inv-pdam-note').value = data.catatan;
+document.getElementById('inv-pdam-ai-status').innerText = 'Auto-Terbaca ✓';
+showToast('Invoice PDAM terbaca otomatis!');
+}
+}
+} catch (err) {}
+});
+}
+           
     async function saveInvoiceRecord(group) {
       const url = localStorage.getItem('suvitama_gas_url');
       if (!url) return;
@@ -745,37 +768,48 @@
         const nominal = parseFloat(document.getElementById('inv-pln-nominal').value) || 0;
         const note = document.getElementById('inv-pln-note').value.trim();
         const period = document.getElementById('billing-period').value;
-        if (!invPlnBase64) return showToast('Pilih foto bukti invoice PLN terlebih dahulu!', true);
+        if (!invPlnBase64) return showToast('Pilih file PDF atau foto invoice PLN terlebih dahulu!', true);
         const btn = document.getElementById('btn-save-inv-pln'); btn.disabled = true; btn.innerText = 'Mengunggah...';
         await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'SAVE_INVOICE', period: period, property: 'ARTHA SAMMARSA', jenis: jenis, nominal: nominal, photoBase64: invPlnBase64, catatan: note }) });
         btn.disabled = false; btn.innerText = 'Upload Invoice PLN';
-        document.getElementById('inv-pln-nominal').value = ''; document.getElementById('inv-pln-note').value = ''; document.getElementById('inv-pln-file').value = ''; invPlnBase64 = '';
+        document.getElementById('inv-pln-nominal').value = ''; document.getElementById('inv-pln-note').value = ''; document.getElementById('inv-pln-file').value = ''; document.getElementById('inv-pln-ai-status').innerText = ''; invPlnBase64 = '';
       } else {
         const nominal = parseFloat(document.getElementById('inv-pdam-nominal').value) || 0;
         const note = document.getElementById('inv-pdam-note').value.trim();
         const period = document.getElementById('air-period').value;
-        if (!invPdamBase64) return showToast('Pilih foto bukti invoice PDAM terlebih dahulu!', true);
+        if (!invPdamBase64) return showToast('Pilih file PDF atau foto invoice PDAM terlebih dahulu!', true);
         const btn = document.getElementById('btn-save-inv-pdam'); btn.disabled = true; btn.innerText = 'Mengunggah...';
         await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'SAVE_INVOICE', period: period, property: 'ARTHA SAMMARSA', jenis: 'PDAM / Air Gedung', nominal: nominal, photoBase64: invPdamBase64, catatan: note }) });
         btn.disabled = false; btn.innerText = 'Upload Invoice PDAM';
-        document.getElementById('inv-pdam-nominal').value = ''; document.getElementById('inv-pdam-note').value = ''; document.getElementById('inv-pdam-file').value = ''; invPdamBase64 = '';
+        document.getElementById('inv-pdam-nominal').value = ''; document.getElementById('inv-pdam-note').value = ''; document.getElementById('inv-pdam-file').value = ''; document.getElementById('inv-pdam-ai-status').innerText = ''; invPdamBase64 = '';
       }
       await loadFromSheets();
       showToast('Bukti invoice resmi berhasil diunggah!');
     }
+
+        async function deleteInvoiceRow(rowNum) {
+      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus invoice.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_INVOICE', rowNum: rowNum }) }); await loadFromSheets(); }
+      showToast('Data invoice dihapus.');
+    }
+
     function renderInvoiceList() {
+      const canDel = canUserVerify();
       const kwhPer = document.getElementById('billing-period').value;
       const plnList = invoiceLogs.filter(function(x) { return x.period === kwhPer && x.jenis.indexOf('PLN') !== -1; });
       const plnBox = document.getElementById('inv-pln-table'); plnBox.innerHTML = '';
-      plnBox.appendChild(buildTable(['Periode', 'Jenis Meteran PLN', 'Nominal Invoice', 'Catatan', 'Bukti Foto Invoice'], plnList.map(function(x) {
-        return [x.period, '<b>' + x.jenis + '</b>', '<b>' + fmtRp(x.nominal) + '</b>', x.catatan || '-', x.photoUrl ? '<a href="' + x.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Lihat Foto Invoice</a>' : '-'];
+      plnBox.appendChild(buildTable(['Periode', 'Jenis Meteran PLN', 'Nominal Invoice', 'Catatan', 'File / Bukti Invoice', 'Aksi'], plnList.map(function(x) {
+        const delBtn = canDel ? '<button onclick="deleteInvoiceRow(' + x.rowNum + ')" class="text-rose-600 underline">Hapus</button>' : '-';
+        return [x.period, '<b>' + x.jenis + '</b>', '<b>' + fmtRp(x.nominal) + '</b>', x.catatan || '-', x.photoUrl ? '<a href="' + x.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Lihat File Invoice</a>' : '-', delBtn];
       })));
 
       const airPer = document.getElementById('air-period').value;
       const pdamList = invoiceLogs.filter(function(x) { return x.period === airPer && x.jenis.indexOf('PDAM') !== -1; });
       const pdamBox = document.getElementById('inv-pdam-table'); pdamBox.innerHTML = '';
-      pdamBox.appendChild(buildTable(['Periode', 'Jenis Tagihan', 'Nominal Invoice PDAM', 'Catatan', 'Bukti Foto Invoice'], pdamList.map(function(x) {
-        return [x.period, '<b>' + x.jenis + '</b>', '<b>' + fmtRp(x.nominal) + '</b>', x.catatan || '-', x.photoUrl ? '<a href="' + x.photoUrl + '" target="_blank" class="text-sky-600 underline font-semibold">Lihat Foto Invoice</a>' : '-'];
+      pdamBox.appendChild(buildTable(['Periode', 'Jenis Tagihan', 'Nominal Invoice PDAM', 'Catatan', 'File / Bukti Invoice', 'Aksi'], pdamList.map(function(x) {
+        const delBtn = canDel ? '<button onclick="deleteInvoiceRow(' + x.rowNum + ')" class="text-rose-600 underline">Hapus</button>' : '-';
+        return [x.period, '<b>' + x.jenis + '</b>', '<b>' + fmtRp(x.nominal) + '</b>', x.catatan || '-', x.photoUrl ? '<a href="' + x.photoUrl + '" target="_blank" class="text-sky-600 underline font-semibold">Lihat File Invoice</a>' : '-', delBtn];
       })));
     }
 
@@ -846,7 +880,7 @@
       document.getElementById('air-preview-img').classList.add('hidden');
       document.getElementById('air-preview-placeholder').classList.remove('hidden');
       airPhotoBase64 = ''; recalcAirPreview();
-      showToast('Data pemakaian air Suvitama tersimpan & langsung tampil!');
+      showToast('Data pemakaian air Suvitama tersimpan!');
     }
 
     function openSetAirTarif(rowNum) {
@@ -894,7 +928,7 @@
       const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64, inputBy: currentUser ? 'Input: ' + currentUser.username : '' };
       const url = localStorage.getItem('suvitama_gas_url');
       if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-      btn.disabled = false; btn.innerText = 'Simpan Data kWh'; resetForm(); showToast('Data kWh tersimpan & tabel langsung diperbarui!');
+      btn.disabled = false; btn.innerText = 'Simpan Data kWh'; resetForm(); showToast('Data kWh tersimpan & tabel diperbarui!');
     }
 
     function resetForm() {
@@ -902,21 +936,23 @@
       document.getElementById('preview-img').classList.add('hidden');
       document.getElementById('preview-placeholder').classList.remove('hidden');
       document.getElementById('ocr-progress-box').classList.add('hidden');
-document.getElementById('ocr-raw-box').classList.add('hidden');
-currentPhotoBase64 = ''; recalcPreview();
-}
-function buildTable(headers, rowsData) {
-const tbl = document.createElement('table');
-const thead = tbl.createTHead().insertRow();
-headers.forEach(function(h) { const th = document.createElement('th'); th.textContent = h; thead.appendChild(th); });
-const tbody = tbl.createTBody();
-rowsData.forEach(function(r) {
-const tr = tbody.insertRow();
-r.forEach(function(cell) { const td = tr.insertCell(); td.innerHTML = cell; });
-});
-return tbl;
-}
-function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' || currentUser.permVerify); }
+      document.getElementById('ocr-raw-box').classList.add('hidden');
+      currentPhotoBase64 = ''; recalcPreview();
+    }
+
+    function buildTable(headers, rowsData) {
+      const tbl = document.createElement('table');
+      const thead = tbl.createTHead().insertRow();
+      headers.forEach(function(h) { const th = document.createElement('th'); th.textContent = h; thead.appendChild(th); });
+      const tbody = tbl.createTBody();
+      rowsData.forEach(function(r) {
+        const tr = tbody.insertRow();
+        r.forEach(function(cell) { const td = tr.insertCell(); td.innerHTML = cell; });
+      });
+      return tbl;
+    }
+
+    function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' || currentUser.permVerify); }
     async function verifyRow(rowNum, isCorrect, noteText) {
       if (!canUserVerify()) return showToast('Anda tidak memiliki izin verifikasi.', true);
       const url = localStorage.getItem('suvitama_gas_url');
@@ -1008,7 +1044,6 @@ function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' |
       const box = document.getElementById('users-table-container'); box.innerHTML = '';
       box.appendChild(buildTable(['Username', 'Password', 'Role', 'Hak Akses Menu', 'Aksi'], rows));
     }
-
     function updateTenantOptions() {
       const prop = document.getElementById('mnt-prop').value;
       const list = TENANT_BY_PROP[prop] || ['Gedung Utama'];
@@ -1063,7 +1098,7 @@ function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' |
       }
       btn.disabled = false; btn.innerText = '+ Simpan Rencana Pekerjaan';
       document.getElementById('mnt-note').value = '';
-      showToast('Rencana pekerjaan berhasil disimpan & langsung tampil di kalender!');
+      showToast('Rencana pekerjaan berhasil disimpan!');
     }
 
     function openCompleteWorkPanel(rowNum, titleLabel) {
@@ -1097,56 +1132,6 @@ function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' |
       showToast('Pekerjaan selesai & Foto Sebelum + Sesudah tersimpan!');
     }
 
-    function renderMaintCalendar() {
-      const ym = document.getElementById('maint-cal-month').value || '2026-12';
-      const parts = ym.split('-'), year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
-      const firstDay = new Date(year, month - 1, 1).getDay(), daysInMonth = new Date(year, month, 0).getDate();
-      const allMaint = legalItems.filter(function(i) { return i.cycle === 'MAINTENANCE' && (currentProperty === 'ALL' || i.property === currentProperty); });
-      let gridHtml = '';
-      for (let b = 0; b < firstDay; b++) gridHtml += '<div class="border border-slate-100 rounded-xl p-2 bg-slate-50/70 min-h-[75px]"></div>';
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dStr = ym + '-' + (day < 10 ? '0' + day : day);
-        const dayEvents = allMaint.filter(function(ev) { return String(ev.due).indexOf(dStr) === 0; });
-        let evHtml = '';
-        dayEvents.forEach(function(ev) {
-          const isDone = ev.statusKerja && ev.statusKerja.indexOf('Selesai') !== -1;
-          const clr = isDone ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-800 border border-blue-200';
-          evHtml += '<div class="mt-1 px-1.5 py-0.5 rounded-md ' + clr + ' text-[10px] font-semibold leading-tight">' + ev.property + ': ' + ev.type + '</div>';
-        });
-        gridHtml += '<div class="border border-slate-200/80 rounded-xl p-1.5 bg-white min-h-[75px]"><span class="text-xs font-bold text-slate-700">' + day + '</span>' + evHtml + '</div>';
-      }
-      document.getElementById('daily-calendar-grid').innerHTML = gridHtml;
-
-      const canDel = canUserVerify();
-      const rows = allMaint.map(function(i) {
-        const isDone = i.statusKerja && i.statusKerja.indexOf('Selesai') !== -1;
-        const safeTitle = (i.property + ' — ' + i.type).replace(/'/g, '');
-        const fotoHtml = isDone
-          ? ((i.fotoSebelum ? '<a href="' + i.fotoSebelum + '" target="_blank" class="text-blue-600 underline font-semibold">Sebelum</a>' : '-') + ' | ' + (i.fotoSesudah ? '<a href="' + i.fotoSesudah + '" target="_blank" class="text-emerald-600 underline font-semibold">Sesudah</a>' : '-'))
-          : '<button onclick="openCompleteWorkPanel(' + i.rowNum + ',\'' + safeTitle + '\')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold">✓ Selesaikan &amp; Upload Foto</button>';
-        const st = isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Selesai ✓</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Rencana</span>';
-        const delBtn = canDel ? '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline ml-2">Hapus</button>' : '';
-        return [i.property, i.tenant || '-', '<b>' + i.type + '</b>', '<b>' + String(i.due).substring(0, 10) + '</b>', String(i.tglSelesai || '-').substring(0, 10), fotoHtml, st + delBtn];
-      });
-      const box = document.getElementById('maint-table-container'); box.innerHTML = '';
-      box.appendChild(buildTable(['Properti', 'Tenant / Area', 'Jenis Pekerjaan', 'Tgl Rencana', 'Tgl Selesai', 'Dokumentasi Foto', 'Status / Aksi'], rows));
-    }
-
-    async function addLegalItem() {
-      const parts = document.getElementById('leg-type').value.split('|'), dueYm = document.getElementById('leg-due').value;
-      if (!dueYm) return showToast('Pilih bulan jatuh tempo.', true);
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm }) }); await loadFromSheets(); }
-      showToast('Jadwal perizinan ditambahkan!');
-    }
-
-    async function deleteLegalItem(id) {
-      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
-      showToast('Data dihapus.');
-    }
-
     function fmtYmLabel(ym) { const p = String(ym || '').split('-'); return p.length < 2 ? ym : (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0]; }
     function getReminderYm(ym) { const p = String(ym || '').split('-'); if (p.length < 2) return ym; let y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1; if (m === 0) { m = 12; y -= 1; } return y + '-' + (m < 10 ? '0' + m : m); }
 
@@ -1175,5 +1160,3 @@ function canUserVerify() { return currentUser && (currentUser.role === 'ADMIN' |
   </script>
 </body>
 </html>
-
-
