@@ -5,19 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PT Suvitama — Building &amp; Facility System</title>
   <script>
-    (function() {
-      var p = String.fromCharCode(104,116,116,112,115,58,47,47);
-      var libs = [
-        p + 'cdn' + '.tailwindcss.com',
-        p + 'cdn' + '.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
-      ];
-      libs.forEach(function(src) {
-        var s = document.createElement('script');
-        s.src = src;
-        document.head.appendChild(s);
-      });
-    })();
+    document.write('<scr' + 'ipt src="https://cdn.' + 'tailwindcss.com"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://cdn.' + 'jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></scr' + 'ipt>');
   </script>
+
+
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     .login-bg { background: radial-gradient(circle at top left, #e0f2fe 0%, #f1f5f9 45%, #ecfdf5 100%); }
@@ -624,37 +616,9 @@
       document.getElementById('no-air-banner').classList.toggle('hidden', !noUtil);
       document.getElementById('air-main-area').classList.toggle('hidden', noUtil);
 
+      
       const sel = document.getElementById('panel-select');
-const prevSelected = sel.value;
-const filtered = currentProperty === 'ALL' ? masterPanels : masterPanels.filter(function(p) { return p.property === currentProperty; });
-sel.innerHTML = filtered.map(function(p) { return '[' + p.property + '] ' + p.panelId + ' — ' + p.tenant + ''; }).join('');
-if (prevSelected && filtered.some(function(p) { return p.panelId === prevSelected; })) sel.value = prevSelected;
-onPanelChange();
-refreshAllViews();
-}
-async function loadFromSheets(isSilent) {
-const url = localStorage.getItem('suvitama_gas_url');
-if (!url) return;
-if (!isSilent) document.getElementById('sync-status').innerText = 'Menyinkronkan Google Sheets...';
-try {
-const res = await fetch(url + '?t=' + Date.now());
-const data = await res.json();
-if (data.status === 'success') {
-if (data.panels && data.panels.length) masterPanels = data.panels;
-if (data.users && data.users.length) appUsers = data.users;
-kwhLogs = data.logs || []; airLogs = data.airs || []; invoiceLogs = data.invoices || []; legalItems = data.legals || [];
-const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-document.getElementById('sync-status').innerText = 'Auto-Sync Aktif (' + jam + ') • ' + masterPanels.length + ' Panel';
-document.getElementById('login-status').innerText = 'Siap login (' + appUsers.length + ' user terdaftar)';
-if (currentUser) {
-if (!document.getElementById('input-akhir').value) onPanelChange();
-refreshAllViews();
-}
-}
-} catch (e) {
-if (!isSilent) document.getElementById('sync-status').innerText = 'Gagal Koneksi Sheets';
-}
-}
+
           const prevSelected = sel.value;
       const filtered = currentProperty === 'ALL' ? masterPanels : masterPanels.filter(function(p) { return p.property === currentProperty; });
       sel.innerHTML = filtered.map(function(p) { return '<option value="' + p.panelId + '">[' + p.property + '] ' + p.panelId + ' — ' + p.tenant + '</option>'; }).join('');
