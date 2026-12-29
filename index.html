@@ -1139,8 +1139,10 @@ showToast('Invoice PDAM terbaca otomatis!');
       const filtered = legalItems.filter(function(i) {
         if (i.cycle !== 'MAINTENANCE') return false;
         if (currentProperty !== 'ALL' && i.property !== currentProperty) return false;
-        const refDate = String(i.tglSelesai || i.due).substring(0, 10);
-        return refDate >= dFrom && refDate <= dTo;
+        const dPlan = String(i.due || '').substring(0, 10);
+const dDone = String(i.tglSelesai || '').substring(0, 10);
+return (dPlan >= dFrom && dPlan <= dTo) || (dDone >= dFrom && dDone <= dTo);
+
       });
       if (!filtered.length) return showToast('Tidak ada data pekerjaan pada rentang tanggal tersebut.', true);
 
