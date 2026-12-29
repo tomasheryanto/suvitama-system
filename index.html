@@ -70,6 +70,7 @@
           <button onclick="switchTab('kwh')" id="tab-kwh" class="px-3.5 py-1.5 rounded-xl nav-pill-active">⚡ Listrik kWh &amp; Invoice PLN</button>
           <button onclick="switchTab('air')" id="tab-air" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">💧 Air m³ (Suvitama) &amp; PDAM</button>
           <button onclick="switchTab('maint')" id="tab-maint" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">🛠️ Perawatan, Maintenance &amp; Perbaikan</button>
+          <button onclick="switchTab('report')" id="tab-report" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">📝 Report Harian Tenant</button>
           <button onclick="switchTab('legal')" id="tab-legal" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">📋 Perizinan Gedung</button>
           <button onclick="switchTab('admin')" id="tab-admin" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">⚙️ Pengaturan &amp; User</button>
         </div>
@@ -378,6 +379,91 @@
 
         <div id="maint-table-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto"></div>
       </section>
+      <!-- TAB BARU: REPORT HARIAN TENANT (ERLIMPEX, BIAS, NALA) -->
+      <section id="view-report" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div>
+            <h2 class="font-bold text-sm">Input Report Pekerjaan / Temuan Harian Tenant (Erlimpex, Bias, Nala)</h2>
+            <p class="text-xs text-slate-500">Catat temuan lapangan, jam kejadian, tindakan teknisi, dan foto bukti</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tenant</label>
+              <select id="rep-tenant" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold bg-white">
+                <option value="Erlimpex">Erlimpex</option>
+                <option value="Bias">Bias</option>
+                <option value="Nala">Nala</option>
+                <option value="Area Umum / Gedung">Area Umum / Gedung</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+              <input type="date" id="rep-date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jam</label>
+              <input type="time" id="rep-time" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Status Penanganan</label>
+              <select id="rep-status" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="Perlu Tindak Lanjut">Perlu Tindak Lanjut</option>
+                <option value="Sudah Ditangani ✓">Sudah Ditangani ✓</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-rose-700 mb-1">Indikasi / Temuan Masalah</label>
+              <textarea id="rep-indikasi" rows="2" placeholder="Contoh: AC ruangan meeting kurang dingin / Lampu koridor mati..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-700 mb-1">Apa yang Harus Dikerjakan / Tindakan</label>
+              <textarea id="rep-tindakan" rows="2" placeholder="Contoh: Cek tekanan freon & pembersihan filter / Ganti lampu TL..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-3">
+              <input type="file" id="rep-photo-cam" accept="image/*" capture="environment" class="hidden" onchange="handleReportPhoto(event)" />
+              <input type="file" id="rep-photo-gal" accept="image/*" class="hidden" onchange="handleReportPhoto(event)" />
+              <button type="button" onclick="document.getElementById('rep-photo-cam').click()" class="bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">📷 Foto Kamera</button>
+              <button type="button" onclick="document.getElementById('rep-photo-gal').click()" class="bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-xl">🖼️ Upload Galeri</button>
+              <span id="rep-photo-status" class="text-xs text-slate-500">Belum ada foto</span>
+            </div>
+            <button id="btn-save-report" onclick="saveDailyReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl">+ Simpan Report Harian</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Rangkuman &amp; Cetak PDF Report Harian Tenant (Dengan Foto)</h3>
+            <p class="text-xs text-slate-500">Filter berdasarkan tenant &amp; rentang tanggal untuk dicetak menjadi laporan PDF lengkap dengan foto</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Tenant</label>
+              <select id="rep-filter-tenant" onchange="renderDailyReportTable()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50">
+                <option value="ALL">Semua Tenant</option>
+                <option value="Erlimpex">Erlimpex</option>
+                <option value="Bias">Bias</option>
+                <option value="Nala">Nala</option>
+                <option value="Area Umum / Gedung">Area Umum / Gedung</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+              <input type="date" id="rep-pdf-from" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+              <input type="date" id="rep-pdf-to" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50" />
+            </div>
+            <button id="btn-export-rep-pdf" onclick="exportDailyReportPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm">📄 Cetak Rangkuman PDF</button>
+          </div>
+        </div>
+
+        <div id="daily-report-table-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto"></div>
+      </section>
 
       <!-- TAB 4: PERIZINAN GEDUNG -->
       <section id="view-legal" class="hidden space-y-6">
@@ -510,8 +596,8 @@
     ];
 
     let appUsers = [{ username: 'admin', password: '1234', role: 'ADMIN', permKwh: true, permMaint: true, permLegal: true, permVerify: true }];
-    let currentUser = null, kwhLogs = [], airLogs = [], invoiceLogs = [], maintItems = [], legalItems = [], currentProperty = 'ALL';
-    let currentPhotoBase64 = '', airPhotoBase64 = '', invPlnBase64 = '', invPdamBase64 = '';
+       let currentUser = null, kwhLogs = [], airLogs = [], invoiceLogs = [], maintItems = [], legalItems = [], dailyReports = [], currentProperty = 'ALL';
+    let currentPhotoBase64 = '', airPhotoBase64 = '', invPlnBase64 = '', invPdamBase64 = '', repPhotoBase64 = '';
     let fotoSebelumBase64 = '', fotoSesudahBase64 = '';
 
     function showToast(msg, isError) {
@@ -594,6 +680,11 @@
       document.getElementById('maint-cal-month').value = curYm;
       document.getElementById('pdf-date-from').value = curYm + '-01';
       document.getElementById('pdf-date-to').value = todayStr;
+      const nowTime = new Date().toTimeString().substring(0, 5);
+      document.getElementById('rep-date').value = todayStr;
+      document.getElementById('rep-time').value = nowTime;
+      document.getElementById('rep-pdf-from').value = curYm + '-01';
+      document.getElementById('rep-pdf-to').value = todayStr;
 
       renderJobTypeOptions();
       updateTenantOptions();
@@ -625,6 +716,7 @@
       document.getElementById('tab-kwh').classList.toggle('hidden', !isAdm && !user.permKwh);
       document.getElementById('tab-air').classList.toggle('hidden', !isAdm && !user.permKwh);
       document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !user.permMaint);
+      document.getElementById('tab-report').classList.toggle('hidden', !isAdm && !user.permMaint);
       document.getElementById('tab-legal').classList.toggle('hidden', !isAdm && !user.permLegal);
       document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
 
@@ -665,7 +757,7 @@
       initUI();
     }
 
-    function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderLegalTable(); renderUsersTable(); }
+       function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderLegalTable(); renderUsersTable(); }
 
     function initUI() {
       document.getElementById('property-filter-bar').innerHTML = ALL_PROPERTIES.map(function(p) {
@@ -699,7 +791,7 @@
         if (data.status === 'success') {
           if (data.panels && data.panels.length) masterPanels = data.panels;
           if (data.users && data.users.length) appUsers = data.users;
-          kwhLogs = data.logs || []; airLogs = data.airs || []; invoiceLogs = data.invoices || []; maintItems = data.maints || []; legalItems = data.legals || [];
+                 kwhLogs = data.logs || []; airLogs = data.airs || []; invoiceLogs = data.invoices || []; maintItems = data.maints || []; legalItems = data.legals || []; dailyReports = data.dailyReports || [];
           const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           document.getElementById('sync-status').innerText = 'Auto-Sync Aktif (' + jam + ') • ' + masterPanels.length + ' Panel';
           document.getElementById('login-status').innerText = 'Siap login (' + appUsers.length + ' user terdaftar)';
@@ -711,7 +803,7 @@
     function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); showToast('URL Sheets disimpan!'); }
 
     function switchTab(t) {
-      ['kwh', 'air', 'maint', 'legal', 'admin'].forEach(function(x) {
+         ['kwh', 'air', 'maint', 'report', 'legal', 'admin'].forEach(function(x) {
         document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
         const btn = document.getElementById('tab-' + x);
         if (x === t) btn.className = 'px-3.5 py-1.5 rounded-xl nav-pill-active';
@@ -1323,6 +1415,120 @@
       if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
       showToast('Data perizinan dihapus.');
     }
+        function handleReportPhoto(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      compressImageToBase64(file, function(b64) {
+        repPhotoBase64 = b64;
+        document.getElementById('rep-photo-status').innerText = 'Foto siap diunggah ✓';
+      });
+    }
+
+    async function saveDailyReport() {
+      const tenant = document.getElementById('rep-tenant').value;
+      const tanggal = document.getElementById('rep-date').value;
+      const jam = document.getElementById('rep-time').value;
+      const indikasi = document.getElementById('rep-indikasi').value.trim();
+      const tindakan = document.getElementById('rep-tindakan').value.trim();
+      const status = document.getElementById('rep-status').value;
+      if (!tanggal || !indikasi || !tindakan) return showToast('Lengkapi Tanggal, Indikasi Masalah, dan Tindakan!', true);
+
+      const btn = document.getElementById('btn-save-report'); btn.disabled = true; btn.innerText = 'Menyimpan Report...';
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+          action: 'SAVE_DAILY_REPORT', tenant: tenant, tanggal: tanggal, jam: jam,
+          indikasi: indikasi, tindakan: tindakan, status: status, photoBase64: repPhotoBase64,
+          teknisi: currentUser ? currentUser.username : ''
+        }) });
+        await loadFromSheets();
+      }
+      btn.disabled = false; btn.innerText = '+ Simpan Report Harian';
+      document.getElementById('rep-indikasi').value = '';
+      document.getElementById('rep-tindakan').value = '';
+      document.getElementById('rep-photo-cam').value = '';
+      document.getElementById('rep-photo-gal').value = '';
+      document.getElementById('rep-photo-status').innerText = 'Belum ada foto';
+      repPhotoBase64 = '';
+      showToast('Report Harian Tenant tersimpan!');
+    }
+
+    async function deleteDailyReport(id) {
+      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus report.', true);
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_DAILY_REPORT', id: id }) }); await loadFromSheets(); }
+      showToast('Report harian dihapus.');
+    }
+
+    function renderDailyReportTable() {
+      const filterT = document.getElementById('rep-filter-tenant') ? document.getElementById('rep-filter-tenant').value : 'ALL';
+      const list = dailyReports.filter(function(r) { return filterT === 'ALL' || r.tenant === filterT; });
+      const canDel = canUserVerify();
+      const rows = list.map(function(r) {
+        const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Lihat Foto</a>' : '-';
+        const badge = r.status.indexOf('Sudah') !== -1
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Sudah Ditangani ✓</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Perlu Tindak Lanjut</span>';
+        const delBtn = canDel ? '<button onclick="deleteDailyReport(\'' + r.id + '\')" class="text-rose-600 underline ml-2">Hapus</button>' : '';
+        return ['<b>' + r.tenant + '</b>', r.tanggal + '<br><span class="text-slate-500">Jam ' + r.jam + '</span>', r.indikasi, r.tindakan, foto, r.teknisi || '-', badge + delBtn];
+      });
+      const box = document.getElementById('daily-report-table-container');
+      if (!box) return;
+      box.innerHTML = '';
+      box.appendChild(buildTable(['Tenant', 'Tanggal & Jam', 'Indikasi / Temuan', 'Tindakan Dikerjakan', 'Foto Bukti', 'Teknisi', 'Status / Aksi'], rows));
+    }
+
+    async function exportDailyReportPdf() {
+      const filterT = document.getElementById('rep-filter-tenant').value;
+      const dFrom = document.getElementById('rep-pdf-from').value;
+      const dTo = document.getElementById('rep-pdf-to').value;
+      if (!dFrom || !dTo) return showToast('Pilih rentang Dari Tanggal dan Sampai Tanggal!', true);
+
+      const filtered = dailyReports.filter(function(r) {
+        if (filterT !== 'ALL' && r.tenant !== filterT) return false;
+        const tgl = String(r.tanggal || '').substring(0, 10);
+        return tgl >= dFrom && tgl <= dTo;
+      });
+      if (!filtered.length) return showToast('Tidak ada data report pada filter tanggal/tenant tersebut.', true);
+
+      const btn = document.getElementById('btn-export-rep-pdf');
+      btn.disabled = true; btn.innerText = 'Menyiapkan PDF & Foto...';
+
+      const allUrls = filtered.map(function(x) { return x.photoUrl; }).filter(Boolean);
+      let imgMap = {};
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url && allUrls.length) {
+        try {
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'GET_IMAGES_BASE64', urls: allUrls }) });
+          const data = await res.json();
+          if (data.status === 'success') imgMap = data.images || {};
+        } catch (e) {}
+      }
+      btn.disabled = false; btn.innerText = '📄 Cetak Rangkuman PDF';
+
+      let cardsHtml = '';
+      filtered.forEach(function(item, idx) {
+        const b64 = item.photoUrl ? imgMap[item.photoUrl] : '';
+        cardsHtml += '<div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:14px; page-break-inside:avoid;">' +
+          '<div style="display:flex; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin-bottom:10px;">' +
+          '<div><b>' + (idx + 1) + '. Tenant: ' + item.tenant + '</b> • <span style="font-size:11px; color:#475569;">Teknisi: ' + (item.teknisi || '-') + '</span></div>' +
+          '<div style="text-align:right; font-size:11px;">Tanggal: <b>' + item.tanggal + '</b> • Jam: <b>' + item.jam + '</b> • Status: <b>' + item.status + '</b></div>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start;">' +
+          '<div style="font-size:12px; line-height:1.5;"><p style="margin:0 0 6px;"><b style="color:#b91c1c;">Indikasi / Temuan:</b><br>' + item.indikasi + '</p><p style="margin:0;"><b style="color:#047857;">Tindakan / Dikerjakan:</b><br>' + item.tindakan + '</p></div>' +
+          '<div style="text-align:center; background:#f8fafc; padding:6px; border-radius:8px; border:1px solid #e2e8f0;">' + (b64 ? '<img src="' + b64 + '" style="max-height:180px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:30px 0; color:#94a3b8; font-size:11px;">Tanpa foto</div>') + '</div>' +
+          '</div></div>';
+      });
+
+      const win = window.open('', '_blank');
+      win.document.write('<html><head><title>Rangkuman Report Harian Tenant (' + dFrom + ' s/d ' + dTo + ')</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}@media print{.no-print{display:none;}}</style></head><body>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #059669; padding-bottom:12px; margin-bottom:16px;">' +
+        '<div><h2 style="margin:0; color:#059669;">PT SUVITAMA — RANGKUMAN REPORT HARIAN TENANT</h2><p style="margin:4px 0 0; font-size:12px; color:#475569;">Tenant: <b>' + (filterT === 'ALL' ? 'Semua Tenant (Erlimpex, Bias, Nala)' : filterT) + '</b> • Periode: <b>' + dFrom + '</b> s/d <b>' + dTo + '</b></p></div>' +
+        '<button class="no-print" onclick="window.print()" style="background:#059669; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:bold; cursor:pointer;">🖨️ Simpan / Cetak PDF</button>' +
+        '</div>' + cardsHtml + '</body></html>');
+      win.document.close();
+      setTimeout(function() { win.print(); }, 600);
+    }
+
     function fmtYmLabel(ym) { const p = String(ym || '').split('-'); return p.length < 2 ? ym : (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0]; }
     function getReminderYm(ym) { const p = String(ym || '').split('-'); if (p.length < 2) return ym; let y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1; if (m === 0) { m = 12; y -= 1; } return y + '-' + (m < 10 ? '0' + m : m); }
 
