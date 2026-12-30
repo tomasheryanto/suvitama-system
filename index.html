@@ -921,7 +921,7 @@
       }
     }
 
-            function setPropertyFilter(prop) {
+                function setPropertyFilter(prop) {
       currentProperty = prop;
       const isAdm = currentUser && currentUser.role === 'ADMIN';
       const hasKwh = isAdm || (currentUser && currentUser.permKwh);
@@ -932,8 +932,6 @@
       if (noUtil && hasKwh) switchTab('maint');
       initUI();
     }
-
-
 
     function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderPurchaseTable(); renderLegalTable(); renderUsersTable(); }
 
@@ -980,14 +978,32 @@
 
     function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); showToast('URL Sheets disimpan!'); }
 
-    function switchTab(t) {
-      ['kwh', 'air', 'maint', 'report', 'purchase', 'legal', 'admin'].forEach(function(x) {
-        document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
-        const btn = document.getElementById('tab-' + x);
-        if (x === t) btn.className = 'px-3.5 py-1.5 rounded-xl nav-pill-active';
-        else btn.className = 'px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100';
-      });
-    }
+     function applyTabPermissions() {
+   if (!currentUser) return;
+   const isAdm = currentUser.role === 'ADMIN';
+   const noUtil = (currentProperty === 'GAHARU' || currentProperty === 'KARTIKA' || currentProperty === 'PERMATA');
+   document.getElementById('tab-kwh').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permKwh));
+   document.getElementById('tab-air').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permKwh));
+   document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !currentUser.permMaint);
+   document.getElementById('tab-report').classList.toggle('hidden', !isAdm && !currentUser.permMaint);
+   const canOpenPr = isAdm || currentUser.permMaint || currentUser.permApprovePr;
+   const isApproveOnly = !isAdm && currentUser.permApprovePr && !currentUser.permMaint;
+   document.getElementById('tab-purchase').classList.toggle('hidden', !canOpenPr);
+   document.getElementById('pr-input-card').classList.toggle('hidden', isApproveOnly);
+   document.getElementById('tab-legal').classList.toggle('hidden', !isAdm && !currentUser.permLegal);
+   document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
+ }
+
+ function switchTab(t) {
+   applyTabPermissions();
+   ['kwh', 'air', 'maint', 'report', 'purchase', 'legal', 'admin'].forEach(function(x) {
+     document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
+     const btn = document.getElementById('tab-' + x);
+     if (x === t) btn.className = 'px-3.5 py-1.5 rounded-xl nav-pill-active';
+     else btn.className = 'px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100';
+   });
+ }
+
 
     function onPanelChange() {
       const p = masterPanels.find(function(x) { return x.panelId === document.getElementById('panel-select').value; });
