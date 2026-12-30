@@ -1906,12 +1906,45 @@
       recalcPurchasePreview();
       showToast('Barang ditambahkan! Harga termurah otomatis dipilih.');
     }
+    let isEditingPrRow = false;
 
-        function openPrApproveBox(rowNum) {
-      document.getElementById('pr-edit-box-' + rowNum).classList.remove('hidden');
+    function openUserCounterBox(rowNum) {
+      isEditingPrRow = true;
+      document.getElementById('pr-user-box-' + rowNum).classList.remove('hidden');
     }
 
-    async function submitPrAction(rowNum, newStatus, withEditFields) {
+    async function submitUserCounterLink(rowNum) {
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (!url) return;
+      const note = document.getElementById('pr-unote-inp-' + rowNum).value.trim();
+      const lnk = document.getElementById('pr-ulink-inp-' + rowNum).value.trim();
+      const mrk = document.getElementById('pr-umerek-inp-' + rowNum).value.trim();
+      const hrg = parseFloat(document.getElementById('pr-uharga-inp-' + rowNum).value) || 0;
+      if (!lnk) return showToast('Tempel link pengganti terlebih dahulu!', true);
+
+      const payload = {
+        action: 'VERIFY_PURCHASE',
+        rowNum: rowNum,
+        status: '📩 Usulan Link Pemohon',
+        catatanApproval: '[Usulan Pemohon]: ' + (note || 'Mengajukan link alternatif'),
+        newLink: lnk
+      };
+      if (mrk) payload.newMerek = mrk;
+      if (hrg > 0) payload.newHarga = hrg;
+
+      isEditingPrRow = false;
+      await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      await loadFromSheets();
+      showToast('Link alternatif berhasil dikirim ke Admin!');
+    }
+
+         function openPrApproveBox(rowNum) {
+   isEditingPrRow = true;
+   document.getElementById('pr-edit-box-' + rowNum).classList.remove('hidden');
+ }
+
+
+        async function submitPrAction(rowNum, newStatus, withEditFields) {
       const url = localStorage.getItem('suvitama_gas_url');
       if (!url) return;
       const payload = { action: 'VERIFY_PURCHASE', rowNum: rowNum, status: newStatus };
@@ -1920,6 +1953,7 @@
         const lnk = document.getElementById('pr-link-inp-' + rowNum).value.trim();
         if (lnk) payload.newLink = lnk;
       }
+      isEditingPrRow = false;
       await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       await loadFromSheets();
       showToast('Status & catatan pengajuan diperbarui!');
@@ -1942,9 +1976,11 @@
       return { merek: m, harga: h, link: l, isBest: isBest };
     }
 
-    function renderPurchaseTable() {
+        function renderPurchaseTable() {
+      if (isEditingPrRow) return;
       const box = document.getElementById('purchase-table-container');
-      if (!box) return;
+
+         if (!box) return;
       const isAdm = currentUser && currentUser.role === 'ADMIN';
       const canApprove = isAdm || (currentUser && (currentUser.permVerify || currentUser.permApprovePr));
 
@@ -1977,28 +2013,27 @@
           ? '<div class="mt-1.5 p-1.5 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-950"><b>Note:</b> ' + item.catatanApproval + '</div>'
           : '';
 
-        let userConfirmBtn = '';
-        if (item.status.indexOf('Link Diubah') !== -1) {
-          userConfirmBtn = '<div class="mt-1.5"><button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false)" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">✓ Sesuai Pilihan Saya</button></div>';
-        }
-
-        let adminBtns = '';
-        if (canApprove) {
-          adminBtns =
+                let userConfirmBtn = '';
+        if (item.status.indexOf('Link Diubah') !== -1 || item.status.indexOf('Ditolak') !== -1) {
+          userConfirmBtn =
             '<div class="flex flex-wrap gap-1 mt-1.5">' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false)" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button>' +
-            '<button onclick="openPrApproveBox(' + item.rowNum + ')" class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px]">Note / Ganti Link</button>' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false)" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' +
-            (isAdm ? '<button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button>' : '') +
+            (item.status.indexOf('Link Diubah') !== -1 ? '<button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false)" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">✓ Sesuai Pilihan Saya</button>' : '') +
+            '<button onclick="openUserCounterBox(' + item.rowNum + ')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-[10px] font-bold">🔄 Ajukan Link Balik</button>' +
             '</div>' +
-            '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5 text-left">' +
-            '<input type="text" id="pr-note-inp-' + item.rowNum + '" value="' + (item.catatanApproval || '').replace(/"/g, '&quot;') + '" placeholder="Tulis note (misal: Stok kosong, diganti link...)" class="w-full border rounded px-2 py-1 text-[11px]" />' +
-            '<input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Tempel link pengganti (opsional)..." class="w-full border rounded px-2 py-1 text-[11px]" />' +
-            '<div class="flex gap-1">' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true)" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim Note &amp; Link Baru</button>' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true)" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Tolak + Note</button>' +
+            '<div id="pr-user-box-' + item.rowNum + '" class="hidden mt-2 p-2.5 bg-amber-50/90 border border-amber-300 rounded-lg space-y-1.5 text-left shadow-sm">' +
+            '<p class="text-[10px] font-bold text-amber-900">Ajukan Link Pengganti ke Admin:</p>' +
+            '<input type="text" id="pr-unote-inp-' + item.rowNum + '" placeholder="Catatan pemohon (misal: Link ini speknya lebih pas)" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="url" id="pr-ulink-inp-' + item.rowNum + '" placeholder="Tempel link alternatif dari pemohon..." class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<div class="grid grid-cols-2 gap-1">' +
+            '<input type="text" id="pr-umerek-inp-' + item.rowNum + '" placeholder="Merek/Toko" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="number" id="pr-uharga-inp-' + item.rowNum + '" placeholder="Harga (Rp)" class="w-full border rounded px-2 py-1 text-[11px] font-bold bg-white" />' +
+            '</div>' +
+            '<div class="flex gap-1 pt-0.5">' +
+            '<button onclick="submitUserCounterLink(' + item.rowNum + ')" class="bg-amber-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim ke Admin</button>' +
+            '<button onclick="isEditingPrRow=false; renderPurchaseTable();" class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px]">Batal</button>' +
             '</div></div>';
         }
+
 
         return [
           idx + 1,
