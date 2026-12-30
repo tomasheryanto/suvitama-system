@@ -16,6 +16,13 @@
     th { background: #f8fafc; padding: 11px 12px; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 11px; letter-spacing: 0.03em; border-bottom: 1px solid #e2e8f0; }
     td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
     tr:hover td { background: #f8fafc; }
+      @keyframes buzzShake {
+      0%, 100% { transform: translate(0, 0); }
+      15%, 45%, 75% { transform: translate(-8px, 3px); }
+      30%, 60%, 90% { transform: translate(8px, -3px); }
+    }
+    .buzz-animate { animation: buzzShake 0.55s ease-in-out 2; }
+
   </style>
 </head>
 <body class="antialiased">
@@ -724,6 +731,61 @@
       </section>
     </main>
   </div>
+    <!-- WIDGET LIVE CHAT & BUZZ TIM SUVITAMA -->
+  <div id="chat-floating-root" class="hidden fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div id="chat-window" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-xs tracking-wide">💬 Chat Tim Operasional</h3>
+          <p class="text-[10px] text-emerald-100">Auto-Sync • Klik BUZZ untuk perhatian!</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="sendChatMsg('BUZZ', 'BUZZ!!! 🔔')" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow animate-pulse">🔔 BUZZ!</button>
+          <button type="button" onclick="toggleChatBox()" class="text-white/90 hover:text-white text-sm font-bold px-1.5">✕</button>
+        </div>
+      </div>
+
+      <div id="chat-messages-box" class="h-72 overflow-y-auto p-3 space-y-2.5 bg-slate-50 text-xs"></div>
+
+      <!-- PANEL EMOTICON & STIKER -->
+      <div id="chat-emoji-panel" class="hidden border-t border-slate-200 bg-white p-2.5 space-y-2">
+        <div class="flex flex-wrap gap-1.5 text-base">
+          <button type="button" onclick="insertChatEmoji('😀')">😀</button>
+          <button type="button" onclick="insertChatEmoji('😂')">😂</button>
+          <button type="button" onclick="insertChatEmoji('👍')">👍</button>
+          <button type="button" onclick="insertChatEmoji('🙏')">🙏</button>
+          <button type="button" onclick="insertChatEmoji('👌')">👌</button>
+          <button type="button" onclick="insertChatEmoji('🔥')">🔥</button>
+          <button type="button" onclick="insertChatEmoji('⚠️')">⚠️</button>
+          <button type="button" onclick="insertChatEmoji('✅')">✅</button>
+          <button type="button" onclick="insertChatEmoji('🛠️')">🛠️</button>
+          <button type="button" onclick="insertChatEmoji('⚡')">⚡</button>
+          <button type="button" onclick="insertChatEmoji('💧')">💧</button>
+        </div>
+        <div class="border-t border-slate-100 pt-1.5">
+          <p class="text-[10px] font-bold text-slate-400 mb-1">STIKER CEPAT:</p>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="sendChatMsg('STICKER', '🛠️ OTW Lokasi!')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">🛠️ OTW Lokasi!</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '✅ Pekerjaan Selesai')" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">✅ Pekerjaan Selesai</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '⚠️ Cek Link Pembelian')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">⚠️ Cek Link Pembelian</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '👀 Mohon ACC Segera')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">👀 Mohon ACC Segera</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-1.5">
+        <button type="button" onclick="document.getElementById('chat-emoji-panel').classList.toggle('hidden')" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm">😊</button>
+        <input type="text" id="chat-input-text" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter') sendChatInput()" class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-600" />
+        <button type="button" onclick="sendChatInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Kirim</button>
+      </div>
+    </div>
+
+    <button type="button" onclick="toggleChatBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-4 py-3 shadow-xl flex items-center gap-2 text-xs font-bold transition">
+      <span>💬 Chat Tim</span>
+      <span id="chat-unread-badge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+    </button>
+  </div>
+
   <script>
     const ALL_PROPERTIES = ['ALL', 'ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'];
     const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -752,6 +814,7 @@
 
     let appUsers = [{ username: 'admin', password: '1234', role: 'ADMIN', permKwh: true, permMaint: true, permLegal: true, permVerify: true, email: '' }];
     let currentUser = null, kwhLogs = [], airLogs = [], invoiceLogs = [], maintItems = [], legalItems = [], dailyReports = [], purchaseItems = [], currentProperty = 'ALL';
+    let chatLogs = [], lastSeenChatId = localStorage.getItem('suvitama_last_chat_id') || '';
     let currentPhotoBase64 = '', airPhotoBase64 = '', invPlnBase64 = '', invPdamBase64 = '', repPhotoBase64 = '', prPhotoBase64 = '';
     let fotoSebelumBase64 = '', fotoSesudahBase64 = '';
 
@@ -877,6 +940,7 @@
 
     function doLogout() {
       currentUser = null;
+      document.getElementById('chat-floating-root').classList.add('hidden');
       document.getElementById('login-pass').value = '';
       document.getElementById('app-wrapper').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -892,6 +956,7 @@
 
     function activateSession(user) {
       currentUser = user;
+      document.getElementById('chat-floating-root').classList.remove('hidden');
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-wrapper').classList.remove('hidden');
       document.getElementById('user-badge').innerText = user.username.toUpperCase();
@@ -975,6 +1040,7 @@
           if (data.panels && data.panels.length) masterPanels = data.panels;
           if (data.users && data.users.length) appUsers = data.users;
           kwhLogs = data.logs || []; airLogs = data.airs || []; invoiceLogs = data.invoices || []; maintItems = data.maints || []; legalItems = data.legals || []; dailyReports = data.dailyReports || []; purchaseItems = data.purchases || [];
+          if (data.chats) { chatLogs = data.chats; handleIncomingChats(); }
           const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           document.getElementById('sync-status').innerText = 'Auto-Sync Aktif (' + jam + ') • ' + masterPanels.length + ' Panel';
           document.getElementById('login-status').innerText = 'Siap login (' + appUsers.length + ' user terdaftar)';
@@ -2119,6 +2185,106 @@ document.getElementById('legal-urgent-count').innerText = u; document.getElement
 }
 function fmtNum(n) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
+        function toggleChatBox() {
+      const win = document.getElementById('chat-window');
+      win.classList.toggle('hidden');
+      if (!win.classList.contains('hidden')) {
+        markChatsAsRead();
+        renderChatMessages();
+      }
+    }
+
+    function insertChatEmoji(em) {
+      const inp = document.getElementById('chat-input-text');
+      inp.value += em;
+      inp.focus();
+    }
+
+    function markChatsAsRead() {
+      if (chatLogs.length) {
+        lastSeenChatId = chatLogs[chatLogs.length - 1].id;
+        localStorage.setItem('suvitama_last_chat_id', lastSeenChatId);
+      }
+      document.getElementById('chat-unread-badge').classList.add('hidden');
+    }
+
+    function handleIncomingChats() {
+      renderChatMessages();
+      if (!chatLogs.length) return;
+      const latest = chatLogs[chatLogs.length - 1];
+      if (latest.id !== lastSeenChatId) {
+        const isFromOther = currentUser && latest.sender.toLowerCase() !== currentUser.username.toLowerCase();
+        if (isFromOther) {
+          playBellSound();
+          if (latest.type === 'BUZZ') {
+            const win = document.getElementById('chat-window');
+            win.classList.remove('hidden');
+            win.classList.remove('buzz-animate');
+            void win.offsetWidth;
+            win.classList.add('buzz-animate');
+            showToast('🔔 BUZZ!!! dari ' + latest.sender.toUpperCase(), true);
+          }
+        }
+        const winOpen = !document.getElementById('chat-window').classList.contains('hidden');
+        if (winOpen) {
+          markChatsAsRead();
+        } else {
+          const idx = chatLogs.findIndex(function(c) { return c.id === lastSeenChatId; });
+          const unreadCount = idx === -1 ? chatLogs.length : (chatLogs.length - 1 - idx);
+          if (unreadCount > 0) {
+            const badge = document.getElementById('chat-unread-badge');
+            badge.innerText = unreadCount;
+            badge.classList.remove('hidden');
+          }
+        }
+      }
+    }
+
+    function sendChatInput() {
+      const inp = document.getElementById('chat-input-text');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      sendChatMsg('TEXT', txt);
+    }
+
+    async function sendChatMsg(msgType, msgText) {
+      if (!currentUser) return;
+      document.getElementById('chat-emoji-panel').classList.add('hidden');
+      const tempId = String(Date.now());
+      chatLogs.push({ id: tempId, waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), sender: currentUser.username, role: currentUser.role, type: msgType, message: msgText });
+      lastSeenChatId = tempId;
+      renderChatMessages();
+
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+          action: 'SEND_CHAT', sender: currentUser.username, role: currentUser.role, type: msgType, message: msgText
+        }) });
+        await loadFromSheets(true);
+      }
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      if (!box) return;
+      box.innerHTML = chatLogs.map(function(c) {
+        const isMe = currentUser && c.sender.toLowerCase() === currentUser.username.toLowerCase();
+        if (c.type === 'BUZZ') {
+          return '<div class="text-center my-1"><span class="inline-block bg-rose-100 border border-rose-300 text-rose-800 font-extrabold px-3 py-1 rounded-full text-[11px]">🔔 ' + c.sender.toUpperCase() + ' mengirim BUZZ!!! (' + c.waktu + ')</span></div>';
+        }
+        const align = isMe ? 'items-end' : 'items-start';
+        const bubble = c.type === 'STICKER'
+          ? 'bg-amber-50 border-2 border-amber-300 text-slate-900 font-extrabold text-sm px-3.5 py-2 rounded-2xl'
+          : (isMe ? 'bg-emerald-600 text-white px-3 py-2 rounded-2xl rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 px-3 py-2 rounded-2xl rounded-bl-sm');
+        return '<div class="flex flex-col ' + align + '">' +
+          '<span class="text-[10px] text-slate-400 mb-0.5">' + c.sender + ' • ' + c.waktu + '</span>' +
+          '<div class="max-w-[85%] shadow-xs ' + bubble + '">' + c.message + '</div>' +
+          '</div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
 
   </script>
 </body>
