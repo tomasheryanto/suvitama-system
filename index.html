@@ -534,7 +534,7 @@
               </div>
               <input type="text" id="pr-merek-1" placeholder="Merek / Nama Toko 1 (Misal: Tekiro)" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
               <input type="number" id="pr-harga-1" oninput="recalcPurchasePreview()" placeholder="Harga Satuan 1 (Rp)" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white" />
-              <input type="url" id="pr-link-1" placeholder="https://link-pembelian-1..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <input type="url" id="pr-link-1" onchange="autoFetchLinkPrice(1)" placeholder="https://link-pembelian-1..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             </div>
 
             <div id="pr-box-2" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 transition">
@@ -544,7 +544,7 @@
               </div>
               <input type="text" id="pr-merek-2" placeholder="Merek / Nama Toko 2" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
               <input type="number" id="pr-harga-2" oninput="recalcPurchasePreview()" placeholder="Harga Satuan 2 (Rp)" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white" />
-              <input type="url" id="pr-link-2" placeholder="https://link-pembelian-2..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <input type="url" id="pr-link-2" onchange="autoFetchLinkPrice(2)" placeholder="https://link-pembelian-2..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             </div>
 
             <div id="pr-box-3" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 transition">
@@ -554,7 +554,7 @@
               </div>
               <input type="text" id="pr-merek-3" placeholder="Merek / Nama Toko 3" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
               <input type="number" id="pr-harga-3" oninput="recalcPurchasePreview()" placeholder="Harga Satuan 3 (Rp)" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white" />
-              <input type="url" id="pr-link-3" placeholder="https://link-pembelian-3..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <input type="url" id="pr-link-3" onchange="autoFetchLinkPrice(3)" placeholder="https://link-pembelian-3..." class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             </div>
           </div>
 
@@ -1663,6 +1663,27 @@
         prPhotoBase64 = b64;
         document.getElementById('pr-photo-status').innerText = 'Foto barang siap ✓';
       });
+    }
+    async function autoFetchLinkPrice(idx) {
+      const linkVal = document.getElementById('pr-link-' + idx).value.trim();
+      if (!linkVal || linkVal.indexOf('http') !== 0) return;
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (!url) return;
+      const hargaInp = document.getElementById('pr-harga-' + idx);
+      const oldPh = hargaInp.placeholder;
+      hargaInp.placeholder = 'Membaca harga dari link...';
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'FETCH_LINK_PRICE', url: linkVal }) });
+        const data = await res.json();
+        if (data.status === 'success' && data.harga > 0) {
+          hargaInp.value = data.harga;
+          recalcPurchasePreview();
+          showToast('Harga Pembanding ' + idx + ' terbaca otomatis: ' + fmtRp(data.harga));
+        } else {
+          showToast('Link terproteksi toko online — silakan ketik harga satuan ' + idx + ' secara manual.', true);
+        }
+      } catch (e) {}
+      hargaInp.placeholder = oldPh;
     }
 
     function getCheapestOption() {
