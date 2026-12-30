@@ -921,7 +921,7 @@
       }
     }
 
-        function setPropertyFilter(prop) {
+            function setPropertyFilter(prop) {
       currentProperty = prop;
       const isAdm = currentUser && currentUser.role === 'ADMIN';
       const hasKwh = isAdm || (currentUser && currentUser.permKwh);
@@ -932,6 +932,7 @@
       if (noUtil && hasKwh) switchTab('maint');
       initUI();
     }
+
 
 
     function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderPurchaseTable(); renderLegalTable(); renderUsersTable(); }
