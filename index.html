@@ -613,15 +613,13 @@
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Properti</label>
-            <select id="leg-prop" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+                   <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Properti (Khusus Artha Sammarsa)</label>
+            <select id="leg-prop" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold bg-slate-100">
               <option value="ARTHA SAMMARSA">ARTHA SAMMARSA</option>
-              <option value="GAHARU">GAHARU</option>
-              <option value="KARTIKA">KARTIKA</option>
-              <option value="PERMATA">PERMATA</option>
             </select>
           </div>
+
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tenant / Objek</label><input type="text" id="leg-tenant" placeholder="Gedung / Tenant" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" /></div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Perizinan</label>
@@ -668,6 +666,15 @@
               <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-legal" /> Perizinan Gedung</label>
               <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-verify" /> Verifikasi &amp; Hapus</label>
               <label class="flex items-center gap-1.5 text-amber-800 font-semibold"><input type="checkbox" id="adm-p-approvepr" /> Approval Pembelian (Hanya ACC, Note &amp; Ganti Link)</label>
+            </div>
+            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700">Hak Akses Properti (Kosongkan/Pilih Semua jika bebas):</label>
+              <div class="flex flex-wrap gap-4 text-xs">
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="adm-prop-cb" value="ARTHA SAMMARSA" checked /> ARTHA SAMMARSA</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="adm-prop-cb" value="GAHARU" checked /> GAHARU</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="adm-prop-cb" value="KARTIKA" checked /> KARTIKA</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" class="adm-prop-cb" value="PERMATA" checked /> PERMATA</label>
+              </div>
 
             </div>
             <button id="btn-save-user" onclick="saveUserAccount()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan Akun User</button>
@@ -875,23 +882,24 @@
       document.getElementById('login-screen').classList.remove('hidden');
     }
 
+        function getUserAllowedProps() {
+      if (!currentUser || currentUser.role === 'ADMIN') return ALL_PROPERTIES;
+      const raw = String(currentUser.allowedProps || 'ALL').trim();
+      if (!raw || raw === 'ALL') return ALL_PROPERTIES;
+      const list = raw.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      return list.length === 4 ? ALL_PROPERTIES : list;
+    }
+
     function activateSession(user) {
       currentUser = user;
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-wrapper').classList.remove('hidden');
-      const isAdm = user.role === 'ADMIN';
       document.getElementById('user-badge').innerText = user.username.toUpperCase();
-      document.getElementById('tab-kwh').classList.toggle('hidden', !isAdm && !user.permKwh);
-      document.getElementById('tab-air').classList.toggle('hidden', !isAdm && !user.permKwh);
-      document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !user.permMaint);
-      document.getElementById('tab-report').classList.toggle('hidden', !isAdm && !user.permMaint);
-            const canOpenPr = isAdm || user.permMaint || user.permApprovePr;
-      const isApproveOnly = !isAdm && user.permApprovePr && !user.permMaint;
-      document.getElementById('tab-purchase').classList.toggle('hidden', !canOpenPr);
-      document.getElementById('pr-input-card').classList.toggle('hidden', isApproveOnly);
-      document.getElementById('tab-legal').classList.toggle('hidden', !isAdm && !user.permLegal);
-      document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
 
+      const allowed = getUserAllowedProps();
+      currentProperty = allowed.indexOf('ALL') !== -1 ? 'ALL' : allowed[0];
+
+      const isAdm = user.role === 'ADMIN';
       if (isAdm || user.permKwh) switchTab('kwh');
       else if (user.permMaint) switchTab('maint');
       else if (user.permApprovePr) switchTab('purchase');
@@ -921,23 +929,22 @@
       }
     }
 
-                function setPropertyFilter(prop) {
+    function setPropertyFilter(prop) {
       currentProperty = prop;
       const isAdm = currentUser && currentUser.role === 'ADMIN';
       const hasKwh = isAdm || (currentUser && currentUser.permKwh);
       const noUtil = (prop === 'GAHARU' || prop === 'KARTIKA' || prop === 'PERMATA');
-      document.getElementById('tab-kwh').classList.toggle('hidden', noUtil || !hasKwh);
-      document.getElementById('tab-air').classList.toggle('hidden', noUtil || !hasKwh);
-      if (prop !== 'ALL') { document.getElementById('leg-prop').value = prop; document.getElementById('mnt-prop').value = prop; updateTenantOptions(); }
-      if (noUtil && hasKwh) switchTab('maint');
+      if (prop !== 'ALL') { document.getElementById('mnt-prop').value = prop; updateTenantOptions(); }
+      if (noUtil && (hasKwh || (currentUser && currentUser.permLegal))) switchTab('maint');
       initUI();
     }
 
-    function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderPurchaseTable(); renderLegalTable(); renderUsersTable(); }
+    function refreshAllViews() { applyTabPermissions(); renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderPurchaseTable(); renderLegalTable(); renderUsersTable(); }
 
     function initUI() {
       applyTabPermissions();
-      document.getElementById('property-filter-bar').innerHTML = ALL_PROPERTIES.map(function(p) {
+      const allowed = getUserAllowedProps();
+      document.getElementById('property-filter-bar').innerHTML = allowed.map(function(p) {
         const cls = currentProperty === p ? 'bg-emerald-600 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900';
         return '<button onclick="setPropertyFilter(\'' + p + '\')" class="px-3 py-1 rounded-lg transition ' + cls + '">' + (p === 'ALL' ? 'Semua Properti' : p) + '</button>';
       }).join('');
@@ -958,44 +965,23 @@
       refreshAllViews();
     }
 
-    async function loadFromSheets(isSilent) {
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (!url) return;
-      if (!isSilent) document.getElementById('sync-status').innerText = 'Menyinkronkan Google Sheets...';
-      try {
-        const res = await fetch(url + '?t=' + Date.now());
-        const data = await res.json();
-        if (data.status === 'success') {
-          if (data.panels && data.panels.length) masterPanels = data.panels;
-          if (data.users && data.users.length) appUsers = data.users;
-          kwhLogs = data.logs || []; airLogs = data.airs || []; invoiceLogs = data.invoices || []; maintItems = data.maints || []; legalItems = data.legals || []; dailyReports = data.dailyReports || []; purchaseItems = data.purchases || [];
-          const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          document.getElementById('sync-status').innerText = 'Auto-Sync Aktif (' + jam + ') • ' + masterPanels.length + ' Panel';
-          document.getElementById('login-status').innerText = 'Siap login (' + appUsers.length + ' user terdaftar)';
-          if (currentUser) { if (!document.getElementById('input-akhir').value) onPanelChange(); refreshAllViews(); }
-        }
-      } catch (e) { if (!isSilent) document.getElementById('sync-status').innerText = 'Gagal Koneksi Sheets'; }
+    function applyTabPermissions() {
+      if (!currentUser) return;
+      const isAdm = currentUser.role === 'ADMIN';
+      const noUtil = (currentProperty === 'GAHARU' || currentProperty === 'KARTIKA' || currentProperty === 'PERMATA');
+      document.getElementById('tab-kwh').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permKwh));
+      document.getElementById('tab-air').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permKwh));
+      document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !currentUser.permMaint);
+      document.getElementById('tab-report').classList.toggle('hidden', !isAdm && !currentUser.permMaint);
+      const canOpenPr = isAdm || currentUser.permMaint || currentUser.permApprovePr;
+      const isApproveOnly = !isAdm && currentUser.permApprovePr && !currentUser.permMaint;
+      document.getElementById('tab-purchase').classList.toggle('hidden', !canOpenPr);
+      document.getElementById('pr-input-card').classList.toggle('hidden', isApproveOnly);
+      document.getElementById('tab-legal').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permLegal));
+      document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
     }
 
-    function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); showToast('URL Sheets disimpan!'); }
-
-     function applyTabPermissions() {
-   if (!currentUser) return;
-   const isAdm = currentUser.role === 'ADMIN';
-   const noUtil = (currentProperty === 'GAHARU' || currentProperty === 'KARTIKA' || currentProperty === 'PERMATA');
-   document.getElementById('tab-kwh').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permKwh));
-   document.getElementById('tab-air').classList.toggle('hidden', noUtil || (!isAdm && !currentUser.permKwh));
-   document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !currentUser.permMaint);
-   document.getElementById('tab-report').classList.toggle('hidden', !isAdm && !currentUser.permMaint);
-   const canOpenPr = isAdm || currentUser.permMaint || currentUser.permApprovePr;
-   const isApproveOnly = !isAdm && currentUser.permApprovePr && !currentUser.permMaint;
-   document.getElementById('tab-purchase').classList.toggle('hidden', !canOpenPr);
-   document.getElementById('pr-input-card').classList.toggle('hidden', isApproveOnly);
-   document.getElementById('tab-legal').classList.toggle('hidden', !isAdm && !currentUser.permLegal);
-   document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
- }
-
- function switchTab(t) {
+    function switchTab(t) {
       ['kwh', 'air', 'maint', 'report', 'purchase', 'legal', 'admin'].forEach(function(x) {
         document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
         const btn = document.getElementById('tab-' + x);
@@ -1004,6 +990,7 @@
       });
       applyTabPermissions();
     }
+
 
 
     function onPanelChange() {
@@ -1348,7 +1335,7 @@
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tagihan'); XLSX.writeFile(wb, 'Tagihan_Suvitama_' + period + '.xlsx');
     }
 
-        function editUserAccount(uname) {
+            function editUserAccount(uname) {
       const u = appUsers.find(function(x) { return x.username === uname; }); if (!u) return;
       document.getElementById('adm-form-title').innerText = 'Edit Akun User: ' + u.username;
       document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
@@ -1358,6 +1345,8 @@
       document.getElementById('adm-p-kwh').checked = u.permKwh; document.getElementById('adm-p-maint').checked = u.permMaint;
       document.getElementById('adm-p-legal').checked = u.permLegal; document.getElementById('adm-p-verify').checked = u.permVerify;
       document.getElementById('adm-p-approvepr').checked = u.permApprovePr || false;
+      const allowedList = (!u.allowedProps || u.allowedProps === 'ALL') ? ['ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'] : u.allowedProps.split(',');
+      document.querySelectorAll('.adm-prop-cb').forEach(function(cb) { cb.checked = allowedList.indexOf(cb.value) !== -1; });
       document.getElementById('btn-save-user').innerText = 'Update Akun User';
     }
 
@@ -1370,12 +1359,14 @@
       document.getElementById('adm-p-kwh').checked = true; document.getElementById('adm-p-maint').checked = true;
       document.getElementById('adm-p-legal').checked = false; document.getElementById('adm-p-verify').checked = false;
       document.getElementById('adm-p-approvepr').checked = false;
+      document.querySelectorAll('.adm-prop-cb').forEach(function(cb) { cb.checked = true; });
       document.getElementById('btn-save-user').innerText = 'Simpan Akun User';
     }
 
     async function saveUserAccount() {
       const uname = document.getElementById('adm-u-name').value.trim(), upass = document.getElementById('adm-u-pass').value.trim();
       if (!uname || !upass) return showToast('Isi Username dan Password!', true);
+      const checkedProps = Array.from(document.querySelectorAll('.adm-prop-cb:checked')).map(function(cb) { return cb.value; });
       const payload = {
         action: 'SAVE_USER', username: uname, password: upass,
         role: document.getElementById('adm-u-role').value,
@@ -1384,7 +1375,8 @@
         permMaint: document.getElementById('adm-p-maint').checked,
         permLegal: document.getElementById('adm-p-legal').checked,
         permVerify: document.getElementById('adm-p-verify').checked,
-        permApprovePr: document.getElementById('adm-p-approvepr').checked
+        permApprovePr: document.getElementById('adm-p-approvepr').checked,
+        allowedProps: (checkedProps.length === 4 || !checkedProps.length) ? 'ALL' : checkedProps.join(',')
       };
       const url = localStorage.getItem('suvitama_gas_url');
       if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
@@ -1400,14 +1392,16 @@
     function renderUsersTable() {
       const rows = appUsers.map(function(u) {
         const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : '', u.permApprovePr ? 'Approval PR Only' : ''].filter(Boolean).join(', ');
+        const propBadge = (!u.allowedProps || u.allowedProps === 'ALL') ? 'Semua Properti' : u.allowedProps;
         const btnEdit = '<button onclick="editUserAccount(\'' + u.username + '\')" class="text-blue-600 underline font-semibold mr-2">Edit</button>';
         const btnDel = u.username === 'admin' ? '' : '<button onclick="deleteUserAccount(\'' + u.username + '\')" class="text-rose-600 underline">Hapus</button>';
         const emailBadge = u.email ? '<span class="text-blue-700 font-semibold">' + u.email + '</span>' : '<span class="text-slate-400">Nonaktif</span>';
-        return ['<b>' + u.username + '</b>', u.password, u.role, emailBadge, izin || '-', btnEdit + btnDel];
+        return ['<b>' + u.username + '</b>', u.password, u.role, propBadge, emailBadge, izin || '-', btnEdit + btnDel];
       });
       const box = document.getElementById('users-table-container'); box.innerHTML = '';
-      box.appendChild(buildTable(['Username', 'Password', 'Role', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
+      box.appendChild(buildTable(['Username', 'Password', 'Role', 'Properti', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
     }
+
 
 
     function updateTenantOptions() {
