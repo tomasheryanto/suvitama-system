@@ -921,15 +921,18 @@
       }
     }
 
-    function setPropertyFilter(prop) {
+        function setPropertyFilter(prop) {
       currentProperty = prop;
+      const isAdm = currentUser && currentUser.role === 'ADMIN';
+      const hasKwh = isAdm || (currentUser && currentUser.permKwh);
       const noUtil = (prop === 'GAHARU' || prop === 'KARTIKA' || prop === 'PERMATA');
-      document.getElementById('tab-kwh').classList.toggle('hidden', noUtil);
-      document.getElementById('tab-air').classList.toggle('hidden', noUtil);
+      document.getElementById('tab-kwh').classList.toggle('hidden', noUtil || !hasKwh);
+      document.getElementById('tab-air').classList.toggle('hidden', noUtil || !hasKwh);
       if (prop !== 'ALL') { document.getElementById('leg-prop').value = prop; document.getElementById('mnt-prop').value = prop; updateTenantOptions(); }
-      if (noUtil) switchTab('maint');
+      if (noUtil && hasKwh) switchTab('maint');
       initUI();
     }
+
 
     function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderPurchaseTable(); renderLegalTable(); renderUsersTable(); }
 
