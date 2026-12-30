@@ -996,14 +996,14 @@
  }
 
  function switchTab(t) {
-   applyTabPermissions();
-   ['kwh', 'air', 'maint', 'report', 'purchase', 'legal', 'admin'].forEach(function(x) {
-     document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
-     const btn = document.getElementById('tab-' + x);
-     if (x === t) btn.className = 'px-3.5 py-1.5 rounded-xl nav-pill-active';
-     else btn.className = 'px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100';
-   });
- }
+      ['kwh', 'air', 'maint', 'report', 'purchase', 'legal', 'admin'].forEach(function(x) {
+        document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
+        const btn = document.getElementById('tab-' + x);
+        if (x === t) btn.className = 'px-3.5 py-1.5 rounded-xl nav-pill-active';
+        else btn.className = 'px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100';
+      });
+      applyTabPermissions();
+    }
 
 
     function onPanelChange() {
