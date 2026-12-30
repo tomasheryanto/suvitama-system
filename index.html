@@ -2042,7 +2042,7 @@
         }
 
 
-        let adminBtns = '';
+               let adminBtns = '';
         if (canApprove) {
           adminBtns =
             '<div class="flex flex-wrap gap-1 mt-1.5">' +
@@ -2053,6 +2053,18 @@
             '</div>' +
             '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2.5 bg-slate-50 border border-slate-300 rounded-lg space-y-1.5 text-left shadow-sm">' +
             '<p class="text-[10px] font-bold text-slate-700">Balas Note, Link &amp; Harga Baru:</p>' +
+            '<input type="text" id="pr-note-inp-' + item.rowNum + '" value="' + (item.catatanApproval || '').replace(/"/g, '&quot;') + '" placeholder="Note (misal: Stok habis, diganti link ini)" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Tempel link pengganti..." class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<div class="grid grid-cols-2 gap-1">' +
+            '<input type="text" id="pr-merek-inp-' + item.rowNum + '" placeholder="Merek/Toko baru" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="number" id="pr-harga-inp-' + item.rowNum + '" placeholder="Harga baru (Rp)" class="w-full border rounded px-2 py-1 text-[11px] font-bold bg-white" />' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1 pt-0.5">' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true,\'' + item.id + '\')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim Link &amp; Harga Baru</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true,\'' + item.id + '\')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Tolak + Note</button>' +
+            '<button onclick="isEditingPrRow=false; renderPurchaseTable();" class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px]">Batal</button>' +
+            '</div></div>';
+        }
 
 
         return [
