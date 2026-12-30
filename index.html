@@ -1913,7 +1913,7 @@
       document.getElementById('pr-user-box-' + rowNum).classList.remove('hidden');
     }
 
-    async function submitUserCounterLink(rowNum) {
+        async function submitUserCounterLink(rowNum, itemId) {
       const url = localStorage.getItem('suvitama_gas_url');
       if (!url) return;
       const note = document.getElementById('pr-unote-inp-' + rowNum).value.trim();
@@ -1925,6 +1925,7 @@
       const payload = {
         action: 'VERIFY_PURCHASE',
         rowNum: rowNum,
+        id: itemId || '',
         status: '📩 Usulan Link Pemohon',
         catatanApproval: '[Usulan Pemohon]: ' + (note || 'Mengajukan link alternatif'),
         newLink: lnk
@@ -1935,28 +1936,31 @@
       isEditingPrRow = false;
       await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       await loadFromSheets();
-      showToast('Link alternatif berhasil dikirim ke Admin!');
+      showToast('Link & harga alternatif dikirim ke Admin!');
     }
 
-         function openPrApproveBox(rowNum) {
-   isEditingPrRow = true;
-   document.getElementById('pr-edit-box-' + rowNum).classList.remove('hidden');
- }
+    function openPrApproveBox(rowNum) {
+      isEditingPrRow = true;
+      document.getElementById('pr-edit-box-' + rowNum).classList.remove('hidden');
+    }
 
-
-        async function submitPrAction(rowNum, newStatus, withEditFields) {
+    async function submitPrAction(rowNum, newStatus, withEditFields, itemId) {
       const url = localStorage.getItem('suvitama_gas_url');
       if (!url) return;
-      const payload = { action: 'VERIFY_PURCHASE', rowNum: rowNum, status: newStatus };
+      const payload = { action: 'VERIFY_PURCHASE', rowNum: rowNum, id: itemId || '', status: newStatus };
       if (withEditFields) {
         payload.catatanApproval = document.getElementById('pr-note-inp-' + rowNum).value.trim();
         const lnk = document.getElementById('pr-link-inp-' + rowNum).value.trim();
+        const mrk = document.getElementById('pr-merek-inp-' + rowNum).value.trim();
+        const hrg = parseFloat(document.getElementById('pr-harga-inp-' + rowNum).value) || 0;
         if (lnk) payload.newLink = lnk;
+        if (mrk) payload.newMerek = mrk;
+        if (hrg > 0) payload.newHarga = hrg;
       }
       isEditingPrRow = false;
       await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       await loadFromSheets();
-      showToast('Status & catatan pengajuan diperbarui!');
+      showToast('Status, harga & catatan pengajuan diperbarui!');
     }
 
     async function deletePurchaseRow(id) {
@@ -1976,11 +1980,10 @@
       return { merek: m, harga: h, link: l, isBest: isBest };
     }
 
-        function renderPurchaseTable() {
+    function renderPurchaseTable() {
       if (isEditingPrRow) return;
       const box = document.getElementById('purchase-table-container');
-
-         if (!box) return;
+      if (!box) return;
       const isAdm = currentUser && currentUser.role === 'ADMIN';
       const canApprove = isAdm || (currentUser && (currentUser.permVerify || currentUser.permApprovePr));
 
@@ -1989,16 +1992,18 @@
         const satLabel = satParts[0];
 
         const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
+        const hasNewLink = item.linkTerpilih && (!opts.length || opts.every(function(o) { return o.link !== item.linkTerpilih; }));
+
         let compHtml = opts.map(function(o) {
           const linkHtml = o.link ? ' <a href="' + o.link + '" target="_blank" class="underline text-blue-600">[Link]</a>' : '';
-          if (o.isBest) {
+          if (o.isBest && !hasNewLink) {
             return '<div class="px-2 py-1 rounded bg-emerald-100 text-emerald-900 font-bold mb-1">✓ ' + o.merek + ' — ' + fmtRp(o.harga) + ' (TERMURAH)' + linkHtml + '</div>';
           }
           return '<div class="text-slate-600 mb-0.5">• ' + o.merek + ' — ' + fmtRp(o.harga) + linkHtml + '</div>';
         }).join('');
 
-        if (item.linkTerpilih && (!opts.length || opts.every(function(o) { return o.link !== item.linkTerpilih; }))) {
-          compHtml += '<div class="mt-1 px-2 py-1 rounded bg-blue-50 border border-blue-200 text-blue-900 font-bold text-[11px]">🔄 Link Pengganti Approver: <a href="' + item.linkTerpilih + '" target="_blank" class="underline text-blue-700">[Buka Link Baru]</a></div>';
+        if (hasNewLink) {
+          compHtml += '<div class="mt-1 px-2 py-1.5 rounded bg-emerald-100 border border-emerald-400 text-emerald-950 font-bold text-[11px]">🔄 Link Pengganti Aktif (' + item.merekTerpilih + ' — ' + fmtRp(item.hargaTermurah) + '): <a href="' + item.linkTerpilih + '" target="_blank" class="underline text-blue-700">[Buka Link Baru]</a></div>';
         }
 
         const foto = item.photoUrl ? '<a href="' + item.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Foto</a>' : '-';
@@ -2007,51 +2012,48 @@
         if (item.status.indexOf('Ditolak') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Ditolak / Stok Habis ✗</span>';
         if (item.status.indexOf('Link Diubah') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">🔄 Link Diubah — Cek Pemohon</span>';
         if (item.status.indexOf('Dikonfirmasi') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">👍 Sesuai — Siap Selesai</span>';
+        if (item.status.indexOf('Usulan Link') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">📩 Usulan Link Pemohon</span>';
         if (item.status.indexOf('Selesai') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">✅ Selesai Dibeli</span>';
 
         const noteHtml = item.catatanApproval
           ? '<div class="mt-1.5 p-1.5 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-950"><b>Note:</b> ' + item.catatanApproval + '</div>'
           : '';
 
-                let userConfirmBtn = '';
+        let userConfirmBtn = '';
         if (item.status.indexOf('Link Diubah') !== -1 || item.status.indexOf('Ditolak') !== -1) {
           userConfirmBtn =
             '<div class="flex flex-wrap gap-1 mt-1.5">' +
-            (item.status.indexOf('Link Diubah') !== -1 ? '<button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false)" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">✓ Sesuai Pilihan Saya</button>' : '') +
+            (item.status.indexOf('Link Diubah') !== -1 ? '<button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false,\'' + item.id + '\')" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">✓ Sesuai Pilihan Saya</button>' : '') +
             '<button onclick="openUserCounterBox(' + item.rowNum + ')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-[10px] font-bold">🔄 Ajukan Link Balik</button>' +
             '</div>' +
             '<div id="pr-user-box-' + item.rowNum + '" class="hidden mt-2 p-2.5 bg-amber-50/90 border border-amber-300 rounded-lg space-y-1.5 text-left shadow-sm">' +
-            '<p class="text-[10px] font-bold text-amber-900">Ajukan Link Pengganti ke Admin:</p>' +
-            '<input type="text" id="pr-unote-inp-' + item.rowNum + '" placeholder="Catatan pemohon (misal: Link ini speknya lebih pas)" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
-            '<input type="url" id="pr-ulink-inp-' + item.rowNum + '" placeholder="Tempel link alternatif dari pemohon..." class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<p class="text-[10px] font-bold text-slate-700">Balas Note, Link &amp; Harga Baru:</p>' +
+            '<input type="text" id="pr-note-inp-' + item.rowNum + '" value="' + (item.catatanApproval || '').replace(/"/g, '&quot;') + '" placeholder="Note (misal: Stok habis, diganti link ini)" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Tempel link pengganti..." class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
             '<div class="grid grid-cols-2 gap-1">' +
-            '<input type="text" id="pr-umerek-inp-' + item.rowNum + '" placeholder="Merek/Toko" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
-            '<input type="number" id="pr-uharga-inp-' + item.rowNum + '" placeholder="Harga (Rp)" class="w-full border rounded px-2 py-1 text-[11px] font-bold bg-white" />' +
+            '<input type="text" id="pr-merek-inp-' + item.rowNum + '" placeholder="Merek/Toko baru" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="number" id="pr-harga-inp-' + item.rowNum + '" placeholder="Harga baru (Rp)" class="w-full border rounded px-2 py-1 text-[11px] font-bold bg-white" />' +
             '</div>' +
-            '<div class="flex gap-1 pt-0.5">' +
-            '<button onclick="submitUserCounterLink(' + item.rowNum + ')" class="bg-amber-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim ke Admin</button>' +
+            '<div class="flex flex-wrap gap-1 pt-0.5">' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true,\'' + item.id + '\')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim Link &amp; Harga Baru</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true,\'' + item.id + '\')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Tolak + Note</button>' +
             '<button onclick="isEditingPrRow=false; renderPurchaseTable();" class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px]">Batal</button>' +
             '</div></div>';
         }
+
 
         let adminBtns = '';
         if (canApprove) {
           adminBtns =
             '<div class="flex flex-wrap gap-1 mt-1.5">' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false)" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false,\'' + item.id + '\')" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button>' +
             '<button onclick="openPrApproveBox(' + item.rowNum + ')" class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px]">Note / Ganti Link</button>' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false)" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false,\'' + item.id + '\')" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' +
             (isAdm ? '<button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button>' : '') +
             '</div>' +
             '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2.5 bg-slate-50 border border-slate-300 rounded-lg space-y-1.5 text-left shadow-sm">' +
-            '<input type="text" id="pr-note-inp-' + item.rowNum + '" value="' + (item.catatanApproval || '').replace(/"/g, '&quot;') + '" placeholder="Note (misal: Stok habis, diganti link baru)" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
-            '<input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Tempel link pengganti..." class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
-            '<div class="flex flex-wrap gap-1 pt-0.5">' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true)" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim Note &amp; Link Baru</button>' +
-            '<button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true)" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Tolak + Note</button>' +
-            '<button onclick="isEditingPrRow=false; renderPurchaseTable();" class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px]">Batal</button>' +
-            '</div></div>';
-        }
+            '<p class="text-[10px] font-bold text-slate-700">Balas Note, Link &amp; Harga Baru:</p>' +
+
 
         return [
           idx + 1,
