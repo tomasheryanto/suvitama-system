@@ -964,6 +964,27 @@
       onPanelChange();
       refreshAllViews();
     }
+    async function loadFromSheets(isSilent) {
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (!url) return;
+      if (!isSilent) document.getElementById('sync-status').innerText = 'Menyinkronkan Google Sheets...';
+      try {
+        const res = await fetch(url + '?t=' + Date.now());
+        const data = await res.json();
+        if (data.status === 'success') {
+          if (data.panels && data.panels.length) masterPanels = data.panels;
+          if (data.users && data.users.length) appUsers = data.users;
+          kwhLogs = data.logs || []; airLogs = data.airs || []; invoiceLogs = data.invoices || []; maintItems = data.maints || []; legalItems = data.legals || []; dailyReports = data.dailyReports || []; purchaseItems = data.purchases || [];
+          const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('sync-status').innerText = 'Auto-Sync Aktif (' + jam + ') • ' + masterPanels.length + ' Panel';
+          document.getElementById('login-status').innerText = 'Siap login (' + appUsers.length + ' user terdaftar)';
+          if (currentUser) { if (!document.getElementById('input-akhir').value) onPanelChange(); refreshAllViews(); }
+        }
+      } catch (e) { if (!isSilent) document.getElementById('sync-status').innerText = 'Gagal Koneksi Sheets'; }
+    }
+
+    function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); showToast('URL Sheets disimpan!'); }
+
 
     function applyTabPermissions() {
       if (!currentUser) return;
