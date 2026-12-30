@@ -936,6 +936,7 @@
     function refreshAllViews() { renderKwhTable(); renderAirTable(); renderInvoiceList(); renderMaintCalendar(); renderDailyReportTable(); renderPurchaseTable(); renderLegalTable(); renderUsersTable(); }
 
     function initUI() {
+      applyTabPermissions();
       document.getElementById('property-filter-bar').innerHTML = ALL_PROPERTIES.map(function(p) {
         const cls = currentProperty === p ? 'bg-emerald-600 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900';
         return '<button onclick="setPropertyFilter(\'' + p + '\')" class="px-3 py-1 rounded-lg transition ' + cls + '">' + (p === 'ALL' ? 'Semua Properti' : p) + '</button>';
@@ -2091,11 +2092,11 @@
         const ym = String(i.due).substring(0, 7), p = ym.split('-'), targetIdx = (parseInt(p[0], 10) || 2027) * 12 + (parseInt(p[1], 10) || 1);
         const diffMonths = targetIdx - curYmIdx, remYm = getReminderYm(ym);
         let badge = '';
-        if (diffMonths <= 0) { u++; badge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">Jatuh Tempo Bulan Ini / Lewat</span>'; }
+               if (diffMonths <= 0) { u++; badge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">Jatuh Tempo Bulan Ini / Lewat</span>'; }
         else if (diffMonths === 1) { w++; badge = '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">🔔 Reminder H-1 Bulan Aktif</span>'; }
         else { s++; badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Terjadwal (' + diffMonths + ' bln lagi)</span>'; }
         const delBtn = canDel ? '<button onclick="deleteLegalItem(\'' + i.id + '\')" class="text-rose-600 underline">Hapus</button>' : '-';
-return [i.property, i.tenant || '-', '' + i.type + '', i.cycle, '' + fmtYmLabel(remYm) + '', '' + fmtYmLabel(ym) + '', badge, delBtn];
+        return [i.property, i.tenant || '-', '<b>' + i.type + '</b>', i.cycle, '<b>' + fmtYmLabel(remYm) + '</b>', '<b>' + fmtYmLabel(ym) + '</b>', badge, delBtn];
 });
 const box = document.getElementById('legal-table-container'); box.innerHTML = '';
 box.appendChild(buildTable(['Properti', 'Tenant / Objek', 'Jenis Perizinan', 'Siklus', 'Mulai Reminder (H-1 Bln)', 'Bulan Jatuh Tempo', 'Status', 'Aksi'], rows));
