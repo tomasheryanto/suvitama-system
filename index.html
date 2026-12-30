@@ -1361,16 +1361,17 @@
 
     function onTenantSelectChange() { document.getElementById('mnt-tenant-custom').classList.toggle('hidden', document.getElementById('mnt-tenant').value !== '__CUSTOM__'); }
 
-        function renderJobTypeOptions() {
+           function renderJobTypeOptions() {
       document.getElementById('mnt-type').innerHTML = jobTypes.map(function(j) { return '<option value="' + j + '">' + j + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Jenis Pekerjaan Baru...</option>';
       onJobTypeSelectChange();
     }
 
-    
-          const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
+    function onJobTypeSelectChange() {
+      const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
       const box = document.getElementById('add-job-box'); box.classList.toggle('hidden', !isCustom);
       if (isCustom) document.getElementById('new-job-input').focus();
     }
+
 
 
     function saveNewJobType() {
