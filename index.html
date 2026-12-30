@@ -27,7 +27,7 @@
     <div class="bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white max-w-md w-full p-8 space-y-6">
       <div class="text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl mx-auto shadow-md shadow-emerald-600/20">S</div>
-        <h1 class="font-bold text-2xl tracking-tight text-slate-900">PT SUVITAMA</h1>
+               <h1 id="brand-login-title" class="font-bold text-2xl tracking-tight text-slate-900">PT SUVITAMA</h1>
         <p class="text-xs text-slate-500">Building &amp; Facility Management System</p>
       </div>
       <div class="space-y-4">
@@ -53,7 +53,7 @@
           <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-base shadow-sm">S</div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm tracking-tight text-slate-900">PT SUVITAMA</span>
+                           <span id="brand-header-title" class="font-bold text-sm tracking-tight text-slate-900">PT SUVITAMA</span>
               <span id="user-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">USER</span>
             </div>
             <p id="sync-status" class="text-[11px] text-slate-500">Menghubungkan...</p>
@@ -468,8 +468,8 @@
       </section>
 
       <!-- TAB 5: PENGAJUAN PEMBELIAN BARANG (PERBANDINGAN 3 LINK & OTOMATIS TERMURAH) -->
-      <section id="view-purchase" class="hidden space-y-6">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                  <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-verify" /> Verifikasi &amp; Hapus</label>
+              <label class="flex items-center gap-1.5 text-amber-800 font-semibold"><input type="checkbox" id="adm-p-approvepr" /> Approval Pembelian (Hanya ACC, Note &amp; Ganti Link)</label>
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="font-bold text-sm">Input Pengajuan Pembelian Barang (Perbandingan 3 Link / Vendor)</h2>
@@ -666,12 +666,23 @@
               <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-maint" checked /> Perawatan, Report &amp; Pembelian</label>
               <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-legal" /> Perizinan Gedung</label>
               <label class="flex items-center gap-1.5"><input type="checkbox" id="adm-p-verify" /> Verifikasi &amp; Hapus</label>
+              <label class="flex items-center gap-1.5 text-amber-800 font-semibold"><input type="checkbox" id="adm-p-approvepr" /> Approval Pembelian (Hanya ACC, Note &amp; Ganti Link)</label>
+
             </div>
             <button id="btn-save-user" onclick="saveUserAccount()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan Akun User</button>
             <div id="users-table-container" class="pt-3 border-t overflow-x-auto"></div>
           </div>
 
           <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Pengaturan Nama Perusahaan</h2>
+              <p class="text-xs text-slate-500">Ubah nama perusahaan yang tampil di halaman login, header, dan kop cetakan PDF:</p>
+              <div class="flex gap-2">
+                <input type="text" id="cfg-company-name" value="PT SUVITAMA" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                <button type="button" onclick="saveCompanyName()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap">Simpan</button>
+              </div>
+            </div>
+
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
               <h2 class="font-bold text-sm">Nada Suara Notifikasi &amp; Pengingat</h2>
               <p class="text-xs text-slate-500">Pilih jenis bunyi untuk pengingat jadwal &amp; perizinan:</p>
@@ -750,6 +761,22 @@
       localStorage.setItem('suvitama_sound_type', val);
       playBellSound();
     }
+    function applyCompanyName() {
+      const cname = localStorage.getItem('suvitama_company_name') || 'PT SUVITAMA';
+      const el1 = document.getElementById('brand-login-title');
+      const el2 = document.getElementById('brand-header-title');
+      const inp = document.getElementById('cfg-company-name');
+      if (el1) el1.innerText = cname;
+      if (el2) el2.innerText = cname;
+      if (inp) inp.value = cname;
+    }
+
+    function saveCompanyName() {
+      const val = document.getElementById('cfg-company-name').value.trim() || 'PT SUVITAMA';
+      localStorage.setItem('suvitama_company_name', val);
+      applyCompanyName();
+      showToast('Nama perusahaan diperbarui menjadi: ' + val);
+    }
 
     function playBellSound() {
       try {
@@ -825,7 +852,7 @@
       document.getElementById('pr-filter-from').value = curYm + '-01';
       document.getElementById('pr-filter-to').value = todayStr;
       document.getElementById('pr-print-date').value = todayStr;
-
+      applyCompanyName();
       renderJobTypeOptions();
       updateTenantOptions();
       await loadFromSheets();
@@ -857,13 +884,18 @@
       document.getElementById('tab-air').classList.toggle('hidden', !isAdm && !user.permKwh);
       document.getElementById('tab-maint').classList.toggle('hidden', !isAdm && !user.permMaint);
       document.getElementById('tab-report').classList.toggle('hidden', !isAdm && !user.permMaint);
-      document.getElementById('tab-purchase').classList.toggle('hidden', !isAdm && !user.permMaint);
+            const canOpenPr = isAdm || user.permMaint || user.permApprovePr;
+      const isApproveOnly = !isAdm && user.permApprovePr && !user.permMaint;
+      document.getElementById('tab-purchase').classList.toggle('hidden', !canOpenPr);
+      document.getElementById('pr-input-card').classList.toggle('hidden', isApproveOnly);
       document.getElementById('tab-legal').classList.toggle('hidden', !isAdm && !user.permLegal);
       document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
 
       if (isAdm || user.permKwh) switchTab('kwh');
       else if (user.permMaint) switchTab('maint');
+      else if (user.permApprovePr) switchTab('purchase');
       else if (user.permLegal) switchTab('legal');
+
       initUI();
       checkUserReminders();
     }
@@ -1294,7 +1326,7 @@
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tagihan'); XLSX.writeFile(wb, 'Tagihan_Suvitama_' + period + '.xlsx');
     }
 
-    function editUserAccount(uname) {
+        function editUserAccount(uname) {
       const u = appUsers.find(function(x) { return x.username === uname; }); if (!u) return;
       document.getElementById('adm-form-title').innerText = 'Edit Akun User: ' + u.username;
       document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
@@ -1303,6 +1335,7 @@
       document.getElementById('adm-u-email').value = u.email || '';
       document.getElementById('adm-p-kwh').checked = u.permKwh; document.getElementById('adm-p-maint').checked = u.permMaint;
       document.getElementById('adm-p-legal').checked = u.permLegal; document.getElementById('adm-p-verify').checked = u.permVerify;
+      document.getElementById('adm-p-approvepr').checked = u.permApprovePr || false;
       document.getElementById('btn-save-user').innerText = 'Update Akun User';
     }
 
@@ -1314,6 +1347,7 @@
       document.getElementById('adm-u-email').value = '';
       document.getElementById('adm-p-kwh').checked = true; document.getElementById('adm-p-maint').checked = true;
       document.getElementById('adm-p-legal').checked = false; document.getElementById('adm-p-verify').checked = false;
+      document.getElementById('adm-p-approvepr').checked = false;
       document.getElementById('btn-save-user').innerText = 'Simpan Akun User';
     }
 
@@ -1327,7 +1361,8 @@
         permKwh: document.getElementById('adm-p-kwh').checked,
         permMaint: document.getElementById('adm-p-maint').checked,
         permLegal: document.getElementById('adm-p-legal').checked,
-        permVerify: document.getElementById('adm-p-verify').checked
+        permVerify: document.getElementById('adm-p-verify').checked,
+        permApprovePr: document.getElementById('adm-p-approvepr').checked
       };
       const url = localStorage.getItem('suvitama_gas_url');
       if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
@@ -1342,7 +1377,7 @@
 
     function renderUsersTable() {
       const rows = appUsers.map(function(u) {
-        const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : ''].filter(Boolean).join(', ');
+        const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : '', u.permApprovePr ? 'Approval PR Only' : ''].filter(Boolean).join(', ');
         const btnEdit = '<button onclick="editUserAccount(\'' + u.username + '\')" class="text-blue-600 underline font-semibold mr-2">Edit</button>';
         const btnDel = u.username === 'admin' ? '' : '<button onclick="deleteUserAccount(\'' + u.username + '\')" class="text-rose-600 underline">Hapus</button>';
         const emailBadge = u.email ? '<span class="text-blue-700 font-semibold">' + u.email + '</span>' : '<span class="text-slate-400">Nonaktif</span>';
@@ -1351,6 +1386,7 @@
       const box = document.getElementById('users-table-container'); box.innerHTML = '';
       box.appendChild(buildTable(['Username', 'Password', 'Role', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
     }
+
 
     function updateTenantOptions() {
       const prop = document.getElementById('mnt-prop').value;
@@ -1768,11 +1804,22 @@
       showToast('Barang ditambahkan! Harga termurah otomatis dipilih.');
     }
 
-    async function verifyPurchaseRow(rowNum, statusStr) {
-      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menyetujui pengajuan.', true);
+        function openPrApproveBox(rowNum) {
+      document.getElementById('pr-edit-box-' + rowNum).classList.remove('hidden');
+    }
+
+    async function submitPrAction(rowNum, newStatus, withEditFields) {
       const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'VERIFY_PURCHASE', rowNum: rowNum, status: statusStr }) }); await loadFromSheets(); }
-      showToast('Status pengajuan diperbarui: ' + statusStr);
+      if (!url) return;
+      const payload = { action: 'VERIFY_PURCHASE', rowNum: rowNum, status: newStatus };
+      if (withEditFields) {
+        payload.catatanApproval = document.getElementById('pr-note-inp-' + rowNum).value.trim();
+        const lnk = document.getElementById('pr-link-inp-' + rowNum).value.trim();
+        if (lnk) payload.newLink = lnk;
+      }
+      await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      await loadFromSheets();
+      showToast('Status & catatan pengajuan diperbarui!');
     }
 
     async function deletePurchaseRow(id) {
@@ -1795,10 +1842,15 @@
     function renderPurchaseTable() {
       const box = document.getElementById('purchase-table-container');
       if (!box) return;
-      const canVer = canUserVerify();
+      const isAdm = currentUser && currentUser.role === 'ADMIN';
+      const canApprove = isAdm || (currentUser && (currentUser.permVerify || currentUser.permApprovePr));
+
       const rows = purchaseItems.map(function(item, idx) {
+        const satParts = String(item.satuan || 'set').split('|');
+        const satLabel = satParts[0];
+
         const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
-        const compHtml = opts.map(function(o) {
+        let compHtml = opts.map(function(o) {
           const linkHtml = o.link ? ' <a href="' + o.link + '" target="_blank" class="underline text-blue-600">[Link]</a>' : '';
           if (o.isBest) {
             return '<div class="px-2 py-1 rounded bg-emerald-100 text-emerald-900 font-bold mb-1">✓ ' + o.merek + ' — ' + fmtRp(o.harga) + ' (TERMURAH)' + linkHtml + '</div>';
@@ -1806,22 +1858,54 @@
           return '<div class="text-slate-600 mb-0.5">• ' + o.merek + ' — ' + fmtRp(o.harga) + linkHtml + '</div>';
         }).join('');
 
+        if (item.linkTerpilih && (!opts.length || opts.every(function(o) { return o.link !== item.linkTerpilih; }))) {
+          compHtml += '<div class="mt-1 px-2 py-1 rounded bg-blue-50 border border-blue-200 text-blue-900 font-bold text-[11px]">🔄 Link Pengganti Approver: <a href="' + item.linkTerpilih + '" target="_blank" class="underline text-blue-700">[Buka Link Baru]</a></div>';
+        }
+
         const foto = item.photoUrl ? '<a href="' + item.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Foto</a>' : '-';
         let badge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">Menunggu ACC</span>';
         if (item.status.indexOf('Disetujui') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Disetujui ✓</span>';
-        if (item.status.indexOf('Ditolak') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Ditolak ✗</span>';
+        if (item.status.indexOf('Ditolak') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Ditolak / Stok Habis ✗</span>';
+        if (item.status.indexOf('Link Diubah') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">🔄 Link Diubah — Cek Pemohon</span>';
+        if (item.status.indexOf('Dikonfirmasi') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">👍 Sesuai — Siap Selesai</span>';
+        if (item.status.indexOf('Selesai') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">✅ Selesai Dibeli</span>';
 
-        const adminBtns = canVer ? '<div class="flex gap-1 mt-1"><button onclick="verifyPurchaseRow(' + item.rowNum + ',\'Disetujui ✓\')" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button><button onclick="verifyPurchaseRow(' + item.rowNum + ',\'Ditolak ✗\')" class="px-1.5 py-0.5 bg-amber-600 text-white rounded text-[10px]">Tolak</button><button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button></div>' : '';
+        const noteHtml = item.catatanApproval
+          ? '<div class="mt-1.5 p-1.5 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-950"><b>Note:</b> ' + item.catatanApproval + '</div>'
+          : '';
 
-                return [
+        let userConfirmBtn = '';
+        if (item.status.indexOf('Link Diubah') !== -1) {
+          userConfirmBtn = '<div class="mt-1.5"><button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false)" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">✓ Sesuai Pilihan Saya</button></div>';
+        }
+
+        let adminBtns = '';
+        if (canApprove) {
+          adminBtns =
+            '<div class="flex flex-wrap gap-1 mt-1.5">' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false)" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button>' +
+            '<button onclick="openPrApproveBox(' + item.rowNum + ')" class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px]">Note / Ganti Link</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false)" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' +
+            (isAdm ? '<button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button>' : '') +
+            '</div>' +
+            '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5 text-left">' +
+            '<input type="text" id="pr-note-inp-' + item.rowNum + '" value="' + (item.catatanApproval || '').replace(/"/g, '&quot;') + '" placeholder="Tulis note (misal: Stok kosong, diganti link...)" class="w-full border rounded px-2 py-1 text-[11px]" />' +
+            '<input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Tempel link pengganti (opsional)..." class="w-full border rounded px-2 py-1 text-[11px]" />' +
+            '<div class="flex gap-1">' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true)" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim Note &amp; Link Baru</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true)" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Tolak + Note</button>' +
+            '</div></div>';
+        }
+
+        return [
           idx + 1,
           '<b>' + item.namaBarang + '</b><br><span class="text-[11px] text-slate-500 whitespace-pre-line">' + (item.spec || '-') + '</span><br><span class="text-[10px] text-slate-400">Input: ' + item.tanggal + ' • ' + item.pemohon + '</span>',
-          '<b>' + item.qty + ' ' + item.satuan + '</b>',
+          '<b>' + item.qty + ' ' + satLabel + '</b>',
           compHtml || '-',
           '<b>' + fmtRp(item.hargaTermurah) + '</b><br><span class="text-[11px] text-emerald-700 font-semibold">(' + item.merekTerpilih + ')</span>',
           '<b class="text-emerald-900">' + fmtRp(item.totalHarga) + '</b>',
           foto,
-          badge + adminBtns
+          '<div>' + badge + noteHtml + userConfirmBtn + adminBtns + '</div>'
         ];
       });
       box.innerHTML = '';
@@ -1839,6 +1923,7 @@
       const dFrom = document.getElementById('pr-filter-from').value;
       const dTo = document.getElementById('pr-filter-to').value;
       const printDate = document.getElementById('pr-print-date').value || dTo;
+      const companyName = localStorage.getItem('suvitama_company_name') || 'PT SUVITAMA';
       const ackName = document.getElementById('pr-sign-ack').value.trim() || 'Wirandi';
       const appName = document.getElementById('pr-sign-app').value.trim() || 'Kevin Sani';
 
@@ -1863,100 +1948,99 @@
       }
       btn.disabled = false; btn.innerText = '📄 Cetak Form PDF';
 
-      const reqName = filtered[0].pemohon || 'M Abi Aufa';
+      const reqName = filtered[0].pemohon || (currentUser ? currentUser.username : 'M Abi Aufa');
       const purposeList = Array.from(new Set(filtered.map(function(x) { return x.purpose; }).filter(Boolean))).join(', ') || '-';
       let grandTotal = 0;
 
       const sigBlockHtml =
         '<table style="width:100%; border:none; margin-top:28px; text-align:center; font-size:12px;">' +
-        '<tr>' +
-        '<td style="border:none; width:33.3%;">Request by :</td>' +
-        '<td style="border:none; width:33.3%;">Acknowledged by :</td>' +
-        '<td style="border:none; width:33.3%;">Approved by :</td>' +
-        '</tr>' +
-        '<tr>' +
-        '<td style="border:none; height:75px;"></td>' +
-        '<td style="border:none; height:75px;"></td>' +
-        '<td style="border:none; height:75px;"></td>' +
-        '</tr>' +
-        '<tr>' +
-        '<td style="border:none; font-weight:bold;">' + reqName + '</td>' +
-        '<td style="border:none; font-weight:bold;">' + ackName + '</td>' +
-        '<td style="border:none; font-weight:bold;">' + appName + '</td>' +
-        '</tr></table>';
-
-      let rowsHtml = '';
-      let lampiranHtml = '';
-
-      filtered.forEach(function(item, idx) {
-        grandTotal += item.totalHarga;
-        rowsHtml += '<tr>' +
-          '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-          '<td><b>' + item.namaBarang + '</b></td>' +
-          '<td style="white-space:pre-line;">' + (item.spec || '-') + '</td>' +
-          '<td style="text-align:center;">' + item.qty + ' ' + item.satuan + '</td>' +
-          '<td><b>' + item.merekTerpilih + '</b><br><span style="font-size:10px; color:#047857;">(Termurah ✓)</span></td>' +
-          '<td style="text-align:center;">' + fmtIndoDate(item.dueDate) + '</td>' +
-          '<td style="text-align:right;">' + fmtRp(item.hargaTermurah) + '</td>' +
-          '<td style="text-align:right;"><b>' + fmtRp(item.totalHarga) + '</b></td>' +
-          '<td>' + (item.remarks || '-') + '</td>' +
-          '</tr>';
-
-        const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
-        const optLines = opts.map(function(o, oi) {
-          const bg = o.isBest ? 'background:#dcfce7; color:#166534; font-weight:bold; padding:3px 6px; border-radius:4px;' : 'padding:2px 6px;';
-          return '<div style="' + bg + ' margin-bottom:4px; font-size:11px;">' + (oi + 1) + '. ' + o.merek + ' — ' + fmtRp(o.harga) + (o.isBest ? ' [DIPILIH / TERMURAH ✓]' : '') + (o.link ? '<br><span style="font-size:10px; color:#1d4ed8; word-break:break-all;">' + o.link + '</span>' : '') + '</div>';
-        }).join('');
-        const b64 = item.photoUrl ? imgMap[item.photoUrl] : '';
-
-        lampiranHtml += '<div style="border:1px solid #94a3b8; border-radius:8px; padding:10px; margin-bottom:12px; page-break-inside:avoid;">' +
-          '<div style="font-weight:bold; font-size:12px; border-bottom:1px solid #cbd5e1; padding-bottom:4px; margin-bottom:8px;">' + (idx + 1) + '. ' + item.namaBarang + ' (' + item.qty + ' ' + item.satuan + ')</div>' +
-          '<div style="display:grid; grid-template-columns:1.4fr 1fr; gap:12px; align-items:start;">' +
-          '<div><div style="font-size:11px; font-weight:bold; margin-bottom:4px;">Perbandingan 3 Harga &amp; Link Pembelian:</div>' + optLines + '</div>' +
-          '<div style="text-align:center; background:#f8fafc; padding:6px; border:1px solid #e2e8f0; border-radius:6px;">' + (b64 ? '<img src="' + b64 + '" style="max-height:150px; max-width:100%; object-fit:contain;" />' : '<div style="padding:25px 0; color:#94a3b8; font-size:10px;">Tidak ada foto barang</div>') + '</div>' +
-          '</div></div>';
-      });
-
-      const win = window.open('', '_blank');
-      win.document.write('<html><head><title>Purchase Request - ' + fmtIndoDate(printDate) + '</title><style>' +
-        'body{font-family:"Times New Roman",serif;padding:28px;color:#000;font-size:12px;}' +
-        'table.pr-tbl{width:100%;border-collapse:collapse;margin-top:12px;}' +
-        'table.pr-tbl th, table.pr-tbl td{border:1px solid #000;padding:6px 8px;vertical-align:top;}' +
-        'table.pr-tbl th{background:#f1f5f9;font-weight:bold;text-align:center;}' +
-        '.page-break{page-break-before:always;font-family:system-ui,sans-serif;}' +
-        '@media print{.no-print{display:none;}}' +
-        '</style></head><body>' +
-        '<div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="background:#059669;color:#fff;border:none;padding:9px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-family:sans-serif;">🖨️ Simpan / Cetak PDF (2 Halaman)</button></div>' +
-        '<table style="width:100%;border:none;font-size:13px;line-height:1.7;">' +
-        '<tr><td style="border:none;width:130px;text-decoration:underline;">Date</td><td style="border:none;">: <b>' + fmtIndoDate(printDate) + '</b></td></tr>' +
-        '<tr><td style="border:none;font-weight:bold;">Request Detail</td><td style="border:none;"></td></tr>' +
-        '<tr><td style="border:none;">Name</td><td style="border:none;">: ' + reqName + '</td></tr>' +
-        '<tr><td style="border:none;">Purpose</td><td style="border:none;">: ' + purposeList + '</td></tr>' +
-        '</table>' +
-        '<table class="pr-tbl"><thead><tr>' +
-        '<th style="width:32px;">No</th><th>Description of Goods / Services</th><th>Specification</th><th style="width:65px;">QTY</th><th style="width:105px;">Brand</th><th style="width:85px;">Due Date</th><th style="width:95px;">Unit Price</th><th style="width:105px;">Total Price</th><th style="width:95px;">Remarks</th>' +
-        '</tr></thead><tbody>' + rowsHtml +
-        '<tr><td colspan="7" style="text-align:right;font-weight:bold;">GRAND TOTAL (HARGA TERMURAH TERPILIH)</td><td style="text-align:right;font-weight:bold;background:#dcfce7;">' + fmtRp(grandTotal) + '</td><td></td></tr>' +
-        '</tbody></table>' + sigBlockHtml +
-        '<div class="page-break">' +
-        '<h3 style="margin:0 0 4px;border-bottom:2px solid #000;padding-bottom:6px;">LAMPIRAN FOTO BARANG &amp; PERBANDINGAN 3 LINK PEMBELIAN</h3>' +
-        '<p style="margin:0 0 12px;font-size:11px;color:#475569;">Tanggal Pengajuan: <b>' + fmtIndoDate(printDate) + '</b> • Pemohon: <b>' + reqName + '</b> • Keperluan: <b>' + purposeList + '</b></p>' +
-        lampiranHtml + sigBlockHtml +
-        '</div></body></html>');
-      win.document.close();
-      setTimeout(function() { win.print(); }, 600);
-    }
-
-    async function addLegalItem() {
-      const parts = document.getElementById('leg-type').value.split('|'), dueYm = document.getElementById('leg-due').value;
-      if (!dueYm) return showToast('Pilih bulan jatuh tempo.', true);
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm }) }); await loadFromSheets(); }
-      showToast('Jadwal perizinan ditambahkan ke sheet Jadwal_Legalitas!');
-    }
-
-    async function deleteLegalItem(id) {
-      if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
+'' +
+'Request by :' +
+'Acknowledged by :' +
+'Approved by :' +
+'' +
+'' +
+'' +
+'' +
+'' +
+'' +
+'' +
+'' + reqName + '' +
+'' + ackName + '' +
+'' + appName + '' +
+'';
+let rowsHtml = '';
+let lampiranHtml = '';
+filtered.forEach(function(item, idx) {
+grandTotal += item.totalHarga;
+const satParts = String(item.satuan || 'set').split('|');
+const satLabel = satParts[0];
+rowsHtml += '' +
+'' + (idx + 1) + '' +
+'' + item.namaBarang + '' +
+'' + (item.spec || '-') + '' +
+'' + item.qty + ' ' + satLabel + '' +
+'' + item.merekTerpilih + '
+(Termurah ✓)' +
+'' + fmtIndoDate(item.dueDate) + '' +
+'' + fmtRp(item.hargaTermurah) + '' +
+'' + fmtRp(item.totalHarga) + '' +
+'' + (item.remarks || '-') + '' +
+'';
+const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
+const optLines = opts.map(function(o, oi) {
+const bg = o.isBest ? 'background:#dcfce7; color:#166534; font-weight:bold; padding:3px 6px; border-radius:4px;' : 'padding:2px 6px;';
+return '' + (oi + 1) + '. ' + o.merek + ' — ' + fmtRp(o.harga) + (o.isBest ? ' [DIPILIH / TERMURAH ✓]' : '') + (o.link ? '
+' + o.link + '' : '') + '';
+}).join('');
+const b64 = item.photoUrl ? imgMap[item.photoUrl] : '';
+lampiranHtml += '' +
+'' + (idx + 1) + '. ' + item.namaBarang + ' (' + item.qty + ' ' + satLabel + ')' +
+'' +
+'Perbandingan 3 Harga & Link Pembelian:' + optLines + '' +
+'' + (b64 ? '' : 'Tidak ada foto barang') + '' +
+'';
+});
+const win = window.open('', '_blank');
+win.document.write('Purchase Request - ' + fmtIndoDate(printDate) + '' +
+'body{font-family:"Times New Roman",serif;padding:28px;color:#000;font-size:12px;}' +
+'table.pr-tbl{width:100%;border-collapse:collapse;margin-top:12px;}' +
+'table.pr-tbl th, table.pr-tbl td{border:1px solid #000;padding:6px 8px;vertical-align:top;}' +
+'table.pr-tbl th{background:#f1f5f9;font-weight:bold;text-align:center;}' +
+'.page-break{page-break-before:always;font-family:system-ui,sans-serif;}' +
+'@media print{.no-print{display:none;}}' +
+'' +
+'🖨️ Simpan / Cetak PDF (2 Halaman)' +
+'' + companyName.toUpperCase() + '' +
+'' +
+'Date: ' + fmtIndoDate(printDate) + '' +
+'Request Detail' +
+'Name: ' + reqName + '' +
+'Purpose: ' + purposeList + '' +
+'' +
+'' +
+'NoDescription of Goods / ServicesSpecificationQTYBrandDue DateUnit PriceTotal PriceRemarks' +
+'' + rowsHtml +
+'GRAND TOTAL (HARGA TERMURAH TERPILIH)' + fmtRp(grandTotal) + '' +
+'' + sigBlockHtml +
+'' +
+'' + companyName.toUpperCase() + '' +
+'LAMPIRAN FOTO BARANG & PERBANDINGAN 3 LINK PEMBELIAN' +
+'Tanggal Pengajuan: ' + fmtIndoDate(printDate) + ' • Pemohon: ' + reqName + ' • Keperluan: ' + purposeList + '' +
+lampiranHtml + sigBlockHtml +
+'');
+win.document.close();
+setTimeout(function() { win.print(); }, 600);
+}
+async function addLegalItem() {
+const parts = document.getElementById('leg-type').value.split('|'), dueYm = document.getElementById('leg-due').value;
+if (!dueYm) return showToast('Pilih bulan jatuh tempo.', true);
+const url = localStorage.getItem('suvitama_gas_url');
+if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: document.getElementById('leg-prop').value, tenant: document.getElementById('leg-tenant').value, type: parts[0], cycle: parts[1], due: dueYm }) }); await loadFromSheets(); }
+showToast('Jadwal perizinan ditambahkan ke sheet Jadwal_Legalitas!');
+}
+async function deleteLegalItem(id) {
+if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus data.', true);
 const url = localStorage.getItem('suvitama_gas_url');
 if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
 showToast('Data perizinan dihapus.');
