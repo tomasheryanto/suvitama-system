@@ -1397,7 +1397,7 @@
         const btnDel = u.username === 'admin' ? '' : '<button onclick="deleteUserAccount(\'' + u.username + '\')" class="text-rose-600 underline">Hapus</button>';
         const emailBadge = u.email ? '<span class="text-blue-700 font-semibold">' + u.email + '</span>' : '<span class="text-slate-400">Nonaktif</span>';
         return ['<b>' + u.username + '</b>', u.password, u.role, propBadge, emailBadge, izin || '-', btnEdit + btnDel];
-      
+      });
       const box = document.getElementById('users-table-container'); box.innerHTML = '';
       box.appendChild(buildTable(['Username', 'Password', 'Role', 'Properti', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
     }
