@@ -2034,6 +2034,24 @@
             '</div></div>';
         }
 
+        let adminBtns = '';
+        if (canApprove) {
+          adminBtns =
+            '<div class="flex flex-wrap gap-1 mt-1.5">' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false)" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button>' +
+            '<button onclick="openPrApproveBox(' + item.rowNum + ')" class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px]">Note / Ganti Link</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false)" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' +
+            (isAdm ? '<button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button>' : '') +
+            '</div>' +
+            '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2.5 bg-slate-50 border border-slate-300 rounded-lg space-y-1.5 text-left shadow-sm">' +
+            '<input type="text" id="pr-note-inp-' + item.rowNum + '" value="' + (item.catatanApproval || '').replace(/"/g, '&quot;') + '" placeholder="Note (misal: Stok habis, diganti link baru)" class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Tempel link pengganti..." class="w-full border rounded px-2 py-1 text-[11px] bg-white" />' +
+            '<div class="flex flex-wrap gap-1 pt-0.5">' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true)" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Kirim Note &amp; Link Baru</button>' +
+            '<button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true)" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px] font-semibold">Tolak + Note</button>' +
+            '<button onclick="isEditingPrRow=false; renderPurchaseTable();" class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-[10px]">Batal</button>' +
+            '</div></div>';
+        }
 
         return [
           idx + 1,
