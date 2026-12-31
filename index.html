@@ -2134,147 +2134,7 @@
       return parseInt(p[2], 10) + ' ' + (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
     }
 
-  async function exportPurchasePdf() {
-const dFrom = document.getElementById('pr-filter-from').value;
-const dTo = document.getElementById('pr-filter-to').value;
-const printDate = document.getElementById('pr-print-date').value || dTo;
-const companyName = localStorage.getItem('suvitama_company_name') || 'PT SUVITAMA';
-const ackName = document.getElementById('pr-sign-ack').value.trim() || 'Wirandi';
-const appName = document.getElementById('pr-sign-app').value.trim() || 'Kevin Sani';
-const filtered = purchaseItems.filter(function(i) {
-const t = String(i.tanggal || '').substring(0, 10);
-return (!dFrom || t >= dFrom) && (!dTo || t <= dTo);
-});
-if (!filtered.length) return showToast('Tidak ada data pengajuan pada rentang tanggal input tersebut.', true);
-const btn = document.getElementById('btn-export-pr-pdf');
-btn.disabled = true; btn.innerText = 'Menyiapkan PDF & Penawaran...';
-const allUrls = [];
-filtered.forEach(function(x) {
-if (x.photoUrl) allUrls.push(x.photoUrl);
-[x.opsi1, x.opsi2, x.opsi3].forEach(function(op) {
-if (op) {
-const qU = op.split('||')[3];
-if (qU) allUrls.push(qU);
-}
-});
-});
-let imgMap = {};
-const url = localStorage.getItem('suvitama_gas_url');
-if (url && allUrls.length) {
-try {
-const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'GET_IMAGES_BASE64', urls: allUrls }) });
-const data = await res.json();
-if (data.status === 'success') imgMap = data.images || {};
-} catch (e) {}
-}
-btn.disabled = false; btn.innerText = '📄 Cetak Form PDF';
-const reqName = filtered[0].pemohon || (currentUser ? currentUser.username : 'M Abi Aufa');
-const purposeList = Array.from(new Set(filtered.map(function(x) { return x.purpose; }).filter(Boolean))).join(', ') || '-';
-let grandTotal = 0;
-const sigBlockHtml =
-'' +
-'' +
-'Request by :' +
-'Acknowledged by :' +
-'Approved by :' +
-'' +
-'' +
-'' +
-'' +
-'' +
-'' +
-'' +
-'' + reqName + '' +
-'' + ackName + '' +
-'' + appName + '' +
-'';
-let rowsHtml = '';
-let lampiranHtml = '';
-filtered.forEach(function(item, idx) {
-grandTotal += item.totalHarga;
-const satParts = String(item.satuan || 'set').split('|');
-const satLabel = satParts[0];
-const gsType = satParts[1] || 'G';
-const colG = gsType === 'G' ? '✓' : '';
-const colS = gsType === 'S' ? '✓' : '';
-rowsHtml += '' +
-'' + (idx + 1) + '' +
-'' + item.namaBarang + '' +
-'' + (item.spec || '-') + '' +
-'' + colG + '' +
-'' + colS + '' +
-'' + item.qty + ' ' + satLabel + '' +
-'' + item.merekTerpilih + '' +
-'' + fmtIndoDate(item.dueDate) + '' +
-'' + fmtRp(item.hargaTermurah) + '' +
-'' + fmtRp(item.totalHarga) + '' +
-'' +
-'' + (item.remarks || '-') + '' +
-'';
-const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
-const optLines = opts.map(function(o, oi) {
-  const bg = o.isBest ? 'background:#dcfce7; color:#166534; font-weight:bold; padding:3px 6px; border-radius:4px;' : 'padding:2px 6px;';
-  return '<div style="margin-bottom:4px; ' + bg + '">' + (oi + 1) + '. ' + o.merek + ' - ' + fmtRp(o.harga) + (o.isBest ? ' [REKOMENDASI TERMURAH √]' : '') + (o.link ? ' (<a href="' + o.link + '" target="_blank">' + o.link + '</a>)' : '') + '</div>';
-}).join('');
-
-let quoteCardsHtml = '';
-opts.forEach(function(o, oi) {
-  if (!o.quoteUrl) return;
-  const qData = imgMap[o.quoteUrl] || '';
-  const isImg = qData.indexOf('data:image/') === 0;
-  quoteCardsHtml += '<div style="border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-top:6px;">' +
-    '<div style="font-weight:bold; font-size:11px; margin-bottom:4px;">Penawaran ' + (oi + 1) + ': ' + o.merek + '</div>' +
-    (isImg ? '<img src="' + qData + '" style="max-width:100%; max-height:320px; object-fit:contain;" />' : '<div style="font-size:11px;">Dokumen PDF Penawaran: <a href="' + o.quoteUrl + '" target="_blank">' + o.quoteUrl + '</a></div>') +
-  '</div>';
-});
-
-const b64 = item.photoUrl ? imgMap[item.photoUrl] : '';
-lampiranHtml += '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:12px; page-break-inside:avoid;">' +
-  '<div style="font-weight:bold; font-size:12px; margin-bottom:6px;">' + (idx + 1) + '. ' + item.namaBarang + ' (' + item.qty + ' ' + satLabel + ')</div>' +
-  '<div style="font-size:11px; margin-bottom:6px;">' +
-    '<div style="font-weight:bold; margin-bottom:2px;">Perbandingan 3 Harga Vendor / Link:</div>' + optLines +
-  '</div>' +
-  (b64 && b64.indexOf('data:image/') === 0 ? '<div style="margin-top:8px;"><div style="font-size:11px; font-weight:bold; margin-bottom:4px;">Foto barang:</div><img src="' + b64 + '" style="max-width:260px; max-height:220px; border:1px solid #cbd5e1; border-radius:4px;" /></div>' : '') +
-  (quoteCardsHtml ? '<div style="margin-top:8px;"><div style="font-size:11px; font-weight:bold;">Lampiran Surat Penawaran Vendor:</div>' + quoteCardsHtml + '</div>' : '') +
-'</div>';
-});
-
-const win = window.open('', '_blank');
-win.document.write('<!DOCTYPE html><html><head><title>Purchase Request - ' + fmtIndoDate(printDate) + '</title><style>' +
-  'body{font-family:"Times New Roman",serif;padding:24px;color:#000;font-size:11.5px;}' +
-  'table.pr-tbl{width:100%;border-collapse:collapse;margin-top:10px}' +
-  'table.pr-tbl th, table.pr-tbl td{border:1px solid #000;padding:5px 6px;vertical-align:top}' +
-  'table.pr-tbl th{background:#f8fafc;font-weight:bold;text-align:center}' +
-  '.page-break{page-break-before:always;font-family:system-ui,sans-serif}' +
-  '@media print{.no-print{display:none}}' +
-  '</style></head><body>' +
-  '<div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Simpan / Cetak PDF (2 Halaman)</button></div>' +
-  '<div style="text-align:center;font-weight:bold;font-size:15px;">' + companyName.toUpperCase() + '</div>' +
-  '<div style="text-align:center;font-weight:bold;font-size:13px;text-decoration:underline;margin-bottom:12px;">PURCHASE REQUEST</div>' +
-  '<div style="margin-bottom:4px;"><strong>Date:</strong> ' + fmtIndoDate(printDate) + '</div>' +
-  '<div style="font-weight:bold;margin-top:6px;">Request Detail</div>' +
-  '<div>Name: ' + reqName + '</div>' +
-  '<div style="margin-bottom:8px;">Purpose: ' + purposeList + '</div>' +
-  '<table class="pr-tbl"><thead><tr>' +
-    '<th>No</th><th>Description of Goods / Services</th><th>Specification</th><th>GS</th><th>QTY</th><th>Brand</th><th>Due Date</th><th>DE Per Unit</th><th>Price</th><th>Budget</th>' +
-  '</tr></thead><tbody>' +
-    rowsHtml +
-    '<tr><td colspan="8" style="text-align:right;font-weight:bold;">GRAND TOTAL</td><td colspan="2" style="font-weight:bold;">' + fmtRp(grandTotal) + '</td></tr>' +
-  '</tbody></table>' +
-  sigBlockHtml +
-  '<div class="page-break">' +
-    '<div style="text-align:center;font-weight:bold;font-size:14px;margin-top:12px;">' + companyName.toUpperCase() + '</div>' +
-    '<div style="text-align:center;font-weight:bold;font-size:12px;margin-bottom:8px;">LAMPIRAN PENAWARAN 3 VENDOR & PERBANDINGAN HARGA</div>' +
-    '<div style="font-size:11px;margin-bottom:12px;text-align:center;">Tanggal Pengajuan: ' + fmtIndoDate(printDate) + ' &bull; Pemohon: ' + reqName + ' &bull; Keperluan: ' + purposeList + '</div>' +
-    lampiranHtml +
-    sigBlockHtml +
-  '</div>' +
-  '</body></html>');
-win.document.close();
-setTimeout(function() { win.print(); }, 600);
-}
-
-        async function exportPurchasePdf() {
+      async function exportPurchasePdf() {
       const dFrom = document.getElementById('pr-filter-from').value;
       const dTo = document.getElementById('pr-filter-to').value;
       const printDate = document.getElementById('pr-print-date').value || dTo;
@@ -2412,15 +2272,146 @@ setTimeout(function() { win.print(); }, 600);
         '</tr></thead><tbody>' + rowsHtml +
         '<tr><td colspan="9" style="text-align:right;font-weight:bold;">GRAND TOTAL</td><td style="text-align:right;font-weight:bold;background:#dcfce7;">' + fmtRp(grandTotal) + '</td><td></td><td></td></tr>' +
         '</tbody></table>' + sigBlockHtml +
-               '<div class="page-break">' +
+        '<div class="page-break">' +
         '<div style="font-size:12px;font-weight:bold;margin-bottom:4px;">' + companyName.toUpperCase() + '</div>' +
-        '<h3 style="margin:0 0 4px;border-bottom:2px solid #000;padding-bottom:6px;">LAMPIRAN PENAWARAN 3 VENDOR &amp; PERBANDINGAN HARGA</h3>' +
-        '<p style="margin:0 0 12px;font-size:11px;color:#475569;">Tanggal Pengajuan: <b>' + fmtIndoDate(printDate) + '</b> • Pemohon: <b>' + reqName + '</b> • Keperluan: <b>' + purposeList + '</b></p>' +
-        lampiranHtml + sigBlockHtml +
-        '</div></body></html>');
-      win.document.close();
-      setTimeout(function() { win.print(); }, 600);
-    }
+'LAMPIRAN PENAWARAN 3 VENDOR & PERBANDINGAN HARGA' +
+'Tanggal Pengajuan: ' + fmtIndoDate(printDate) + ' • Pemohon: ' + reqName + ' • Keperluan: ' + purposeList + '' +
+lampiranHtml + sigBlockHtml +
+'');
+win.document.close();
+setTimeout(function() { win.print(); }, 600);
+}
+// === TAB 6: PERIZINAN GEDUNG ===
+async function addLegalItem() {
+const prop = document.getElementById('leg-prop').value;
+const tenant = document.getElementById('leg-tenant').value.trim();
+const rawType = document.getElementById('leg-type').value.split('|');
+const due = document.getElementById('leg-due').value;
+if (!tenant || !due) return showToast('Isi Tenant/Objek dan Bulan Jatuh Tempo!', true);
+const url = localStorage.getItem('suvitama_gas_url');
+if (url) {
+await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_LEGAL', property: prop, tenant: tenant, type: rawType[0], cycle: rawType[1] || '1 Tahun', due: due + '-01' }) });
+await loadFromSheets();
+}
+document.getElementById('leg-tenant').value = '';
+showToast('Jadwal perizinan berhasil ditambahkan!');
+}
+async function deleteLegalItem(id) {
+if (!canUserVerify()) return showToast('Hanya Admin yang dapat menghapus perizinan.', true);
+const url = localStorage.getItem('suvitama_gas_url');
+if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_LEGAL', id: id }) }); await loadFromSheets(); }
+showToast('Data perizinan dihapus.');
+}
+function renderLegalTable() {
+const box = document.getElementById('legal-table-container');
+if (!box) return;
+const now = new Date();
+const curYmIdx = now.getFullYear() * 12 + (now.getMonth() + 1);
+let cUrgent = 0, cWarn = 0, cSafe = 0;
+const canDel = canUserVerify();
+const rows = legalItems.map(function(item) {
+const ym = String(item.due || '').substring(0, 7);
+const p = ym.split('-');
+const targetIdx = (parseInt(p[0], 10) || 2027) * 12 + (parseInt(p[1], 10) || 1);
+const diff = targetIdx - curYmIdx;
+let badge = '';
+if (diff <= 0) { cUrgent++; badge = 'Jatuh Tempo / Lewat!'; }
+else if (diff === 1) { cWarn++; badge = 'Reminder H-1 Bulan'; }
+else { cSafe++; badge = 'Aman (' + diff + ' bln lagi)'; }
+const delBtn = canDel ? 'Hapus' : '';
+return [item.property, '' + item.tenant + '', item.type, item.cycle, '' + ym + '', badge + delBtn];
+});
+document.getElementById('legal-urgent-count').innerText = cUrgent;
+document.getElementById('legal-warn-count').innerText = cWarn;
+document.getElementById('legal-safe-count').innerText = cSafe;
+box.innerHTML = '';
+box.appendChild(buildTable(['Properti', 'Tenant / Objek', 'Jenis Perizinan', 'Siklus', 'Jatuh Tempo', 'Status / Aksi'], rows));
+}
+// === LIVE CHAT & BUZZ ===
+function toggleChatBox() {
+const win = document.getElementById('chat-window');
+win.classList.toggle('hidden');
+if (!win.classList.contains('hidden')) {
+document.getElementById('chat-unread-badge').classList.add('hidden');
+if (chatLogs.length) {
+lastSeenChatId = chatLogs[chatLogs.length - 1].id;
+localStorage.setItem('suvitama_last_chat_id', lastSeenChatId);
+}
+renderChatMessages();
+}
+}
+function insertChatEmoji(em) {
+const inp = document.getElementById('chat-input-text');
+inp.value += em;
+inp.focus();
+}
+function sendChatInput() {
+const inp = document.getElementById('chat-input-text');
+const txt = inp.value.trim();
+if (!txt) return;
+inp.value = '';
+sendChatMsg('TEXT', txt);
+}
+async function sendChatMsg(type, message) {
+const url = localStorage.getItem('suvitama_gas_url');
+if (!url || !currentUser) return;
+document.getElementById('chat-emoji-panel').classList.add('hidden');
+await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+action: 'SEND_CHAT', sender: currentUser.username, role: currentUser.role, type: type, message: message
+}) });
+await loadFromSheets(true);
+}
+function handleIncomingChats() {
+if (!chatLogs.length) return;
+const latest = chatLogs[chatLogs.length - 1];
+const isWinOpen = !document.getElementById('chat-window').classList.contains('hidden');
+if (latest.id !== lastSeenChatId) {
+if (latest.sender !== (currentUser ? currentUser.username : '')) {
+playBellSound();
+if (latest.type === 'BUZZ') {
+const root = document.getElementById('chat-floating-root');
+root.classList.add('buzz-animate');
+setTimeout(function() { root.classList.remove('buzz-animate'); }, 1200);
+showToast('🔔 BUZZ dari ' + latest.sender.toUpperCase() + '!', true);
+}
+if (!isWinOpen) {
+const badge = document.getElementById('chat-unread-badge');
+badge.innerText = 'Baru';
+badge.classList.remove('hidden');
+}
+}
+if (isWinOpen) {
+lastSeenChatId = latest.id;
+localStorage.setItem('suvitama_last_chat_id', lastSeenChatId);
+}
+}
+renderChatMessages();
+}
+function renderChatMessages() {
+const box = document.getElementById('chat-messages-box');
+if (!box) return;
+const me = currentUser ? currentUser.username.toLowerCase() : '';
+box.innerHTML = chatLogs.map(function(c) {
+const isMe = c.sender.toLowerCase() === me;
+const align = isMe ? 'items-end' : 'items-start';
+let bubble = isMe ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800';
+if (c.type === 'BUZZ') bubble = 'bg-rose-600 text-white font-extrabold animate-pulse';
+else if (c.type === 'STICKER') bubble = 'bg-sky-100 border border-sky-300 text-sky-950 font-bold';
+return '' +
+'' + c.sender + ' • ' + c.waktu + '' +
+'' + c.message + '' +
+'';
+}).join('');
+box.scrollTop = box.scrollHeight;
+}
+// === FORMAT ANGKA & RUPIAH ===
+function fmtNum(n) {
+return (Number(n) || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtRp(n) {
+return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+}
+
 
   </script>
 </body>
