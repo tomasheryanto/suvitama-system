@@ -1107,11 +1107,16 @@
               if (data.akhir > 0) document.getElementById('air-akhir').value = data.akhir;
               document.getElementById('air-jenis-catat').value = 'BULANAN';
               onAirModeChange();
-              document.getElementById('inv-pdam-ai-status').innerText = 'Invoice & Stand Meter Auto-Terisi ✓';
+                            document.getElementById('inv-pdam-ai-status').innerText = 'Invoice & Stand Meter Auto-Terisi ✓';
               showToast('Nominal & Stand Meter PDAM otomatis terisi ke form!');
             }
+          } else {
+            document.getElementById(jenis === 'PLN' ? 'inv-pln-ai-status' : 'inv-pdam-ai-status').innerText = 'Info AI: ' + (data.message || 'Gagal membaca');
+            showToast('Info AI: ' + (data.message || 'Gagal membaca file'), true);
           }
-        } catch (err) {}
+        } catch (err) {
+          document.getElementById(jenis === 'PLN' ? 'inv-pln-ai-status' : 'inv-pdam-ai-status').innerText = 'Error Koneksi AI';
+        }
       });
     }
 
