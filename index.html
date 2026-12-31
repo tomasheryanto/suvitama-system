@@ -1940,51 +1940,104 @@ box.appendChild(buildTable(['No', 'Description & Specification', 'QTY', 'Perband
       box.innerHTML = ''; box.appendChild(buildTable(['Properti', 'Tenant / Objek', 'Jenis Perizinan', 'Siklus', 'Jatuh Tempo', 'Status / Aksi'], rows));
     }
 
-    function toggleChatBox() {
-      const win = document.getElementById('chat-window'); win.classList.toggle('hidden');
+        function toggleChatBox() {
+      const win = document.getElementById('chat-window');
+      win.classList.toggle('hidden');
       if (!win.classList.contains('hidden')) {
         document.getElementById('chat-unread-badge').classList.add('hidden');
-        if (chatLogs.length) { lastSeenChatId = chatLogs[chatLogs.length - 1].id; localStorage.setItem('suvitama_last_chat_id', lastSeenChatId); }
+        if (chatLogs.length) {
+          lastSeenChatId = chatLogs[chatLogs.length - 1].id;
+          localStorage.setItem('suvitama_last_chat_id', lastSeenChatId);
+        }
         renderChatMessages();
       }
     }
-    function insertChatEmoji(em) { const inp = document.getElementById('chat-input-text'); inp.value += em; inp.focus(); }
-    function sendChatInput() { const inp = document.getElementById('chat-input-text'), txt = inp.value.trim(); if (!txt) return; inp.value = ''; sendChatMsg('TEXT', txt); }
+
+    function insertChatEmoji(em) {
+      const inp = document.getElementById('chat-input-text');
+      inp.value += em;
+      inp.focus();
+    }
+
+    function sendChatInput() {
+      const inp = document.getElementById('chat-input-text');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      sendChatMsg('TEXT', txt);
+    }
+
     async function sendChatMsg(type, message) {
-      const url = localStorage.getItem('suvitama_gas_url'); if (!url || !currentUser) return;
-document.getElementById('chat-emoji-panel').classList.add('hidden');
-await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'SEND_CHAT', sender: currentUser.username, role: currentUser.role, type: type, message: message }) });
-await loadFromSheets(true);
-}
-function handleIncomingChats() {
-if (!chatLogs.length) return;
-const latest = chatLogs[chatLogs.length - 1], isWinOpen = !document.getElementById('chat-window').classList.contains('hidden');
-if (latest.id !== lastSeenChatId) {
-if (latest.sender !== (currentUser ? currentUser.username : '')) {
-playBellSound();
-if (latest.type === 'BUZZ') { const root = document.getElementById('chat-floating-root'); root.classList.add('buzz-animate'); setTimeout(function() { root.classList.remove('buzz-animate'); }, 1200); showToast('🔔 BUZZ dari ' + latest.sender.toUpperCase() + '!', true); }
-if (!isWinOpen) { const badge = document.getElementById('chat-unread-badge'); badge.innerText = 'Baru'; badge.classList.remove('hidden'); }
-}
-if (isWinOpen) { lastSeenChatId = latest.id; localStorage.setItem('suvitama_last_chat_id', lastSeenChatId); }
-}
-renderChatMessages();
-}
-function renderChatMessages() {
-const box = document.getElementById('chat-messages-box'); if (!box) return;
-const me = currentUser ? currentUser.username.toLowerCase() : '';
-box.innerHTML = chatLogs.map(function(c) {
-const isMe = c.sender.toLowerCase() === me;
-let bubble = isMe ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800';
-if (c.type === 'BUZZ') bubble = 'bg-rose-600 text-white font-extrabold animate-pulse';
-else if (c.type === 'STICKER') bubble = 'bg-sky-100 border border-sky-300 text-sky-950 font-bold';
-return '' + c.sender + ' • ' + c.waktu + '' + c.message + '';
-}).join('');
-box.scrollTop = box.scrollHeight;
-}
-function fmtNum(n) { return (Number(n) || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
-    
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (!url || !currentUser) return;
+      document.getElementById('chat-emoji-panel').classList.add('hidden');
+      await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'SEND_CHAT',
+          sender: currentUser.username,
+          role: currentUser.role,
+          type: type,
+          message: message
+        })
+      });
+      await loadFromSheets(true);
+    }
+
+    function handleIncomingChats() {
+      if (!chatLogs.length) return;
+      const latest = chatLogs[chatLogs.length - 1];
+      const isWinOpen = !document.getElementById('chat-window').classList.contains('hidden');
+      if (latest.id !== lastSeenChatId) {
+        if (latest.sender !== (currentUser ? currentUser.username : '')) {
+          playBellSound();
+          if (latest.type === 'BUZZ') {
+            const root = document.getElementById('chat-floating-root');
+            root.classList.add('buzz-animate');
+            setTimeout(function() { root.classList.remove('buzz-animate'); }, 1200);
+            showToast('🔔 BUZZ dari ' + latest.sender.toUpperCase() + '!', true);
+          }
+          if (!isWinOpen) {
+            const badge = document.getElementById('chat-unread-badge');
+            badge.innerText = 'Baru';
+            badge.classList.remove('hidden');
+          }
+        }
+        if (isWinOpen) {
+          lastSeenChatId = latest.id;
+          localStorage.setItem('suvitama_last_chat_id', lastSeenChatId);
+        }
+      }
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      if (!box) return;
+      const me = currentUser ? currentUser.username.toLowerCase() : '';
+      box.innerHTML = chatLogs.map(function(c) {
+        const isMe = c.sender.toLowerCase() === me;
+        let bubble = isMe ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800';
+        if (c.type === 'BUZZ') bubble = 'bg-rose-600 text-white font-extrabold animate-pulse';
+        else if (c.type === 'STICKER') bubble = 'bg-sky-100 border border-sky-300 text-sky-950 font-bold';
+        return '<div class="flex flex-col ' + (isMe ? 'items-end' : 'items-start') + '">' +
+          '<span class="text-[10px] text-slate-400 mb-0.5">' + c.sender + ' • ' + c.waktu + '</span>' +
+          '<div class="px-3 py-1.5 rounded-2xl max-w-[85%] ' + bubble + '">' + c.message + '</div>' +
+          '</div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function fmtNum(n) {
+      return (Number(n) || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtRp(n) {
+      return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
   </script>
 </body>
 </html>
+
 
