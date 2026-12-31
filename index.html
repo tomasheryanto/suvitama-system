@@ -119,7 +119,7 @@
                 <h2 class="font-bold text-sm">Scan Foto Meteran kWh</h2>
                 <span id="ocr-badge" class="text-[11px] bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-medium">Siap Scan</span>
               </div>
-              <div class="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center bg-slate-50/70 space-y-3">
+                         <div class="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center bg-slate-50/70 space-y-3">
                 <input type="file" id="meter-cam" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'KWH')" />
                 <input type="file" id="meter-gal" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'KWH')" />
                 <div id="preview-placeholder" class="py-3 space-y-3">
@@ -411,7 +411,6 @@
 
         <div id="maint-table-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto"></div>
       </section>
-
       <!-- TAB 4: REPORT HARIAN TENANT (ERLIMPEX, BIAS, NALA) -->
       <section id="view-report" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
@@ -451,7 +450,7 @@
               <textarea id="rep-indikasi" rows="2" placeholder="Contoh: AC ruangan meeting kurang dingin / Lampu koridor mati..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
             </div>
             <div>
-                          <label class="block text-xs font-semibold text-emerald-700 mb-1">Apa yang Harus Dikerjakan / Tindakan</label>
+              <label class="block text-xs font-semibold text-emerald-700 mb-1">Apa yang Harus Dikerjakan / Tindakan</label>
               <textarea id="rep-tindakan" rows="2" placeholder="Contoh: Cek tekanan freon & pembersihan filter / Ganti lampu TL..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
             </div>
           </div>
@@ -564,10 +563,11 @@
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <h3 class="font-bold text-sm text-slate-900">Cetak Form Pengajuan Pembelian (PDF 2 Halaman)</h3>
           <div class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                      <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tgl Input</label><input type="date" id="pr-filter-to" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tgl Input</label><input type="date" id="pr-filter-from" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tgl Input</label><input type="date" id="pr-filter-to" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" /></div>
             <div><label class="block text-[11px] font-semibold text-blue-700 mb-1">Tanggal Pengajuan</label><input type="date" id="pr-print-date" class="w-full border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-blue-50/40" /></div>
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Acknowledged by</label><input type="text" id="pr-sign-ack" value="Wirandi" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" /></div>
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Approved by</label><input type="text" id="pr-sign-app" value="Kevin Sani" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" /></div>
@@ -577,7 +577,7 @@
         <div id="purchase-table-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto"></div>
       </section>
 
-      <!-- TAB 6: PERIZINAN GEDUNG -->
+  <!-- TAB 6: PERIZINAN GEDUNG -->
       <section id="view-legal" class="hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-rose-500 shadow-sm"><p class="text-xs text-slate-500">Jatuh Tempo Bulan Ini / Lewat</p><p id="legal-urgent-count" class="text-2xl font-bold text-rose-600 mt-1">0</p></div>
@@ -637,68 +637,90 @@
           </div>
 
           <div class="lg:col-span-5 space-y-4">
-              <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-                <h2 class="font-bold text-sm">Koneksi Google Apps Script</h2>
-                <input type="url" id="gas-url" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
-                <button onclick="saveGasUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan &amp; Hubungkan</button>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Pengaturan Nama Perusahaan</h2>
+              <div class="flex gap-2"><input type="text" id="cfg-company-name" value="PT SUVITAMA" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" /><button type="button" onclick="saveCompanyName()" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan</button></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Nada Suara Notifikasi</h2>
+              <div class="flex gap-2">
+                <select id="sound-type-select" onchange="saveSoundChoice()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                  <option value="DINGDONG">1. Ding-Dong Hotel</option>
+                  <option value="CHIME">2. Chime Modern</option>
+                  <option value="CRYSTAL">3. Bel Kristal</option>
+                  <option value="ALERT">4. Alarm Tegas</option>
+                </select>
+                <button type="button" onclick="playBellSound()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-xl">🔊 Coba</button>
               </div>
             </div>
-          </div>
-        </section>
-      </main>
-    </div>
-
-    <!-- WIDGET LIVE CHAT & BUZZ TIM SUVITAMA -->
-    <div id="chat-floating-root" class="hidden fixed bottom-5 right-5 z-50 flex flex-col items-end">
-      <div id="chat-window" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        <div class="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between">
-          <div>
-            <h3 class="font-bold text-xs tracking-wide">💬 Chat Tim Operasional</h3>
-            <p class="text-[10px] text-emerald-100">Auto-Sync • Klik BUZZ untuk perhatian!</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="sendChatMsg('BUZZ', 'BUZZ!!! 🔔')" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow animate-pulse">🔔 BUZZ!</button>
-            <button type="button" onclick="toggleChatBox()" class="text-white/90 hover:text-white text-sm font-bold px-1.5">✕</button>
-          </div>
-        </div>
-        <div id="chat-messages-box" class="h-72 overflow-y-auto p-3 space-y-2.5 bg-slate-50 text-xs"></div>
-        <div id="chat-emoji-panel" class="hidden border-t border-slate-200 bg-white p-2.5 space-y-2">
-          <div class="flex flex-wrap gap-1.5 text-base">
-            <button type="button" onclick="insertChatEmoji('😀')">😀</button>
-            <button type="button" onclick="insertChatEmoji('😂')">😂</button>
-            <button type="button" onclick="insertChatEmoji('👍')">👍</button>
-            <button type="button" onclick="insertChatEmoji('🙏')">🙏</button>
-            <button type="button" onclick="insertChatEmoji('👌')">👌</button>
-            <button type="button" onclick="insertChatEmoji('🔥')">🔥</button>
-            <button type="button" onclick="insertChatEmoji('⚠️')">⚠️</button>
-            <button type="button" onclick="insertChatEmoji('✅')">✅</button>
-            <button type="button" onclick="insertChatEmoji('🛠️')">🛠️</button>
-            <button type="button" onclick="insertChatEmoji('⚡')">⚡</button>
-            <button type="button" onclick="insertChatEmoji('💧')">💧</button>
-          </div>
-          <div class="border-t border-slate-100 pt-1.5">
-            <p class="text-[10px] font-bold text-slate-400 mb-1">STIKER CEPAT:</p>
-            <div class="flex flex-wrap gap-1">
-              <button type="button" onclick="sendChatMsg('STICKER', '🛠️ OTW Lokasi!')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">🛠️ OTW Lokasi!</button>
-              <button type="button" onclick="sendChatMsg('STICKER', '✅ Pekerjaan Selesai')" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">✅ Pekerjaan Selesai</button>
-              <button type="button" onclick="sendChatMsg('STICKER', '⚠️ Cek Link Pembelian')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">⚠️ Cek Link Pembelian</button>
-              <button type="button" onclick="sendChatMsg('STICKER', '👀 Mohon ACC Segera')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">👀 Mohon ACC Segera</button>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Google Calendar saat Selesai</h2>
+              <select id="gcal-done-mode" onchange="localStorage.setItem('suvitama_gcal_done', this.value); showToast('Disimpan!');" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                <option value="UPDATE">Ubah Judul Jadi [SELESAI ✓]</option>
+                <option value="DELETE">Hapus dari Google Calendar</option>
+              </select>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Koneksi Google Apps Script</h2>
+              <input type="url" id="gas-url" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <button onclick="saveGasUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan &amp; Hubungkan</button>
             </div>
           </div>
         </div>
-        <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-1.5">
-          <button type="button" onclick="document.getElementById('chat-emoji-panel').classList.toggle('hidden')" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm">😊</button>
-          <input type="text" id="chat-input-text" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter') sendChatInput()" class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-600" />
-          <button type="button" onclick="sendChatInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Kirim</button>
+      </section>
+    </main>
+  </div>
+  <!-- WIDGET LIVE CHAT & BUZZ TIM SUVITAMA -->
+  <div id="chat-floating-root" class="hidden fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div id="chat-window" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-xs tracking-wide">💬 Chat Tim Operasional</h3>
+          <p class="text-[10px] text-emerald-100">Auto-Sync • Klik BUZZ untuk perhatian!</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="sendChatMsg('BUZZ', 'BUZZ!!! 🔔')" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow animate-pulse">🔔 BUZZ!</button>
+          <button type="button" onclick="toggleChatBox()" class="text-white/90 hover:text-white text-sm font-bold px-1.5">✕</button>
         </div>
       </div>
-      <button type="button" onclick="toggleChatBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-4 py-3 shadow-xl flex items-center gap-2 text-xs font-bold transition">
-        <span>💬 Chat Tim</span>
-        <span id="chat-unread-badge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
-      </button>
+      <div id="chat-messages-box" class="h-72 overflow-y-auto p-3 space-y-2.5 bg-slate-50 text-xs"></div>
+      <div id="chat-emoji-panel" class="hidden border-t border-slate-200 bg-white p-2.5 space-y-2">
+        <div class="flex flex-wrap gap-1.5 text-base">
+          <button type="button" onclick="insertChatEmoji('😀')">😀</button>
+          <button type="button" onclick="insertChatEmoji('😂')">😂</button>
+          <button type="button" onclick="insertChatEmoji('👍')">👍</button>
+          <button type="button" onclick="insertChatEmoji('🙏')">🙏</button>
+          <button type="button" onclick="insertChatEmoji('👌')">👌</button>
+          <button type="button" onclick="insertChatEmoji('🔥')">🔥</button>
+          <button type="button" onclick="insertChatEmoji('⚠️')">⚠️</button>
+          <button type="button" onclick="insertChatEmoji('✅')">✅</button>
+          <button type="button" onclick="insertChatEmoji('🛠️')">🛠️</button>
+          <button type="button" onclick="insertChatEmoji('⚡')">⚡</button>
+          <button type="button" onclick="insertChatEmoji('💧')">💧</button>
+        </div>
+        <div class="border-t border-slate-100 pt-1.5">
+          <p class="text-[10px] font-bold text-slate-400 mb-1">STIKER CEPAT:</p>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="sendChatMsg('STICKER', '🛠️ OTW Lokasi!')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">🛠️ OTW Lokasi!</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '✅ Pekerjaan Selesai')" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">✅ Pekerjaan Selesai</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '⚠️ Cek Link Pembelian')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">⚠️ Cek Link Pembelian</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '👀 Mohon ACC Segera')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">👀 Mohon ACC Segera</button>
+          </div>
+        </div>
+      </div>
+      <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-1.5">
+        <button type="button" onclick="document.getElementById('chat-emoji-panel').classList.toggle('hidden')" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm">😊</button>
+        <input type="text" id="chat-input-text" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter') sendChatInput()" class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-600" />
+        <button type="button" onclick="sendChatInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Kirim</button>
+      </div>
     </div>
+    <button type="button" onclick="toggleChatBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-4 py-3 shadow-xl flex items-center gap-2 text-xs font-bold transition">
+      <span>💬 Chat Tim</span>
+      <span id="chat-unread-badge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+    </button>
+  </div>
 
-    <script>
+  <script>
     const ALL_PROPERTIES = ['ALL', 'ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'];
     const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const TENANT_BY_PROP = {
@@ -721,34 +743,52 @@
     let currentUser = null, kwhLogs = [], airLogs = [], invoiceLogs = [], maintItems = [], legalItems = [], dailyReports = [], purchaseItems = [], currentProperty = 'ALL';
     let chatLogs = [], lastSeenChatId = localStorage.getItem('suvitama_last_chat_id') || '';
     let currentPhotoBase64 = '', airPhotoBase64 = '', invPlnBase64 = '', invPdamBase64 = '', repPhotoBase64 = '', prPhotoBase64 = '', fotoSebelumBase64 = '', fotoSesudahBase64 = '';
-
     function showToast(msg, isError) {
-      const box = document.getElementById('toast-box'); box.innerText = msg;
+      const box = document.getElementById('toast-box');
+      box.innerText = msg;
       box.className = 'fixed top-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl shadow-xl text-xs font-semibold ' + (isError ? 'bg-rose-600 text-white' : 'bg-white text-slate-900 border-l-4 border-emerald-600');
-      box.classList.remove('hidden'); setTimeout(function() { box.classList.add('hidden'); }, 3500);
+      box.classList.remove('hidden');
+      setTimeout(function() { box.classList.add('hidden'); }, 3500);
     }
 
-    function saveSoundChoice() { localStorage.setItem('suvitama_sound_type', document.getElementById('sound-type-select').value); playBellSound(); }
+    function saveSoundChoice() {
+      localStorage.setItem('suvitama_sound_type', document.getElementById('sound-type-select').value);
+      playBellSound();
+    }
 
     function applyCompanyName() {
       const cname = localStorage.getItem('suvitama_company_name') || 'PT SUVITAMA';
-      ['brand-login-title', 'brand-header-title'].forEach(function(id) { const el = document.getElementById(id); if (el) el.innerText = cname; });
-      const inp = document.getElementById('cfg-company-name'); if (inp) inp.value = cname;
+      ['brand-login-title', 'brand-header-title'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.innerText = cname;
+      });
+      const inp = document.getElementById('cfg-company-name');
+      if (inp) inp.value = cname;
     }
 
     function saveCompanyName() {
       const val = document.getElementById('cfg-company-name').value.trim() || 'PT SUVITAMA';
-      localStorage.setItem('suvitama_company_name', val); applyCompanyName(); showToast('Nama perusahaan: ' + val);
+      localStorage.setItem('suvitama_company_name', val);
+      applyCompanyName();
+      showToast('Nama perusahaan: ' + val);
     }
 
     function playBellSound() {
       try {
         const mode = localStorage.getItem('suvitama_sound_type') || 'DINGDONG';
-        const ctx = new (window.AudioContext || window.webkitAudioContext)(), now = ctx.currentTime;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
         function tone(f, s, d, t, v) {
-          const o = ctx.createOscillator(), g = ctx.createGain(); o.type = t || 'sine'; o.frequency.setValueAtTime(f, now + s);
-          g.gain.setValueAtTime(0.001, now + s); g.gain.linearRampToValueAtTime(v || 0.25, now + s + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + s + d);
-          o.connect(g); g.connect(ctx.destination); o.start(now + s); o.stop(now + s + d + 0.02);
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = t || 'sine';
+          o.frequency.setValueAtTime(f, now + s);
+          g.gain.setValueAtTime(0.001, now + s);
+          g.gain.linearRampToValueAtTime(v || 0.25, now + s + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + s + d);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + s);
+          o.stop(now + s + d + 0.02);
         }
         if (mode === 'DINGDONG') { tone(659.25, 0, 0.45, 'sine', 0.28); tone(523.25, 0.35, 0.65, 'sine', 0.28); }
         else if (mode === 'CHIME') { tone(523.25, 0, 0.28, 'triangle', 0.25); tone(659.25, 0.16, 0.28, 'triangle', 0.25); tone(783.99, 0.32, 0.55, 'triangle', 0.28); }
@@ -760,6 +800,7 @@
     function getDefaultGasUrl() {
       return String.fromCharCode(104,116,116,112,115,58,47,47) + ['script', 'google', 'com'].join('.') + '/macros/s/AKfycbyV__2RxRLYIFk8t_bym-9apiTWx-fZQKgRX51_v2-Um9zx7M8VZuf4XBm8NmJgCWzWbQ/exec';
     }
+
     window.onload = async function() {
       const savedUrl = localStorage.getItem('suvitama_gas_url') || getDefaultGasUrl();
       localStorage.setItem('suvitama_gas_url', savedUrl);
@@ -838,7 +879,6 @@
         playBellSound();
       }
     }
-
     function setPropertyFilter(prop) {
       currentProperty = prop;
       const isAdm = currentUser && currentUser.role === 'ADMIN';
@@ -911,7 +951,11 @@
       } catch (e) { if (!isSilent) document.getElementById('sync-status').innerText = 'Gagal Koneksi Sheets'; }
     }
 
-    function saveGasUrl() { localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim()); loadFromSheets(); showToast('URL Sheets disimpan!'); }
+    function saveGasUrl() {
+      localStorage.setItem('suvitama_gas_url', document.getElementById('gas-url').value.trim());
+      loadFromSheets();
+      showToast('URL Sheets disimpan!');
+    }
 
     function applyTabPermissions() {
       if (!currentUser) return;
@@ -928,7 +972,7 @@
       document.getElementById('tab-admin').classList.toggle('hidden', !isAdm);
     }
 
-       function switchTab(t) {
+    function switchTab(t) {
       ['kwh', 'air', 'maint', 'report', 'purchase', 'legal', 'admin'].forEach(function(x) {
         document.getElementById('view-' + x).classList.toggle('hidden', x !== t);
         document.getElementById('tab-' + x).className = x === t ? 'px-3.5 py-1.5 rounded-xl nav-pill-active' : 'px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100';
@@ -1070,6 +1114,7 @@
         } catch (err) {}
       });
     }
+
     async function saveInvoiceRecord(group) {
       const url = localStorage.getItem('suvitama_gas_url');
       if (!url) return;
@@ -1122,6 +1167,7 @@
         return [x.period, '<b>' + x.jenis + '</b>', '<b>' + fmtRp(x.nominal) + '</b>', x.catatan || '-', x.photoUrl ? '<a href="' + x.photoUrl + '" target="_blank" class="text-sky-600 underline font-semibold">Lihat File Invoice</a>' : '-', delBtn];
       })));
     }
+
     async function runGeminiOCR(base64Img, mode) {
       const url = localStorage.getItem('suvitama_gas_url');
       if (mode === 'KWH') {
@@ -1204,6 +1250,7 @@
       document.getElementById('air-preview-placeholder').classList.remove('hidden');
       airPhotoBase64 = ''; recalcAirPreview();
     }
+
     function renderAirTable() {
       const period = document.getElementById('air-period').value;
       const list = airLogs.filter(function(r) { return r.period === period; });
@@ -1235,7 +1282,11 @@
 
     async function saveKwhRecord() {
       const pObj = masterPanels.find(function(p) { return p.panelId === document.getElementById('panel-select').value; });
-      const period = document.getElementById('billing-period').value, awal = parseFloat(document.getElementById('input-awal').value) || 0, akhir = parseFloat(document.getElementById('input-akhir').value) || 0, fkm = parseFloat(document.getElementById('input-fkm').value) || 1, tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
+      const period = document.getElementById('billing-period').value;
+      const awal = parseFloat(document.getElementById('input-awal').value) || 0;
+      const akhir = parseFloat(document.getElementById('input-akhir').value) || 0;
+      const fkm = parseFloat(document.getElementById('input-fkm').value) || 1;
+      const tarif = parseFloat(document.getElementById('input-tarif').value) || 0;
       if (akhir <= awal) return showToast('kWh Akhir harus lebih besar dari kWh Awal!', true);
       const btn = document.getElementById('btn-save-kwh'); btn.disabled = true; btn.innerText = 'Menyimpan...';
       const payload = { action: 'SAVE_KWH', period: period, property: pObj.property, tenant: pObj.tenant, panelId: pObj.panelId, noMeteran: pObj.noMeteran, tarif: tarif, awal: awal, akhir: akhir, fkm: fkm, materai: 10000, tipeMeter: pObj.tipeMeter, photoBase64: currentPhotoBase64, inputBy: currentUser ? 'Input: ' + currentUser.username : '' };
@@ -1245,9 +1296,12 @@
     }
 
     function resetForm() {
-      document.getElementById('input-akhir').value = ''; document.getElementById('preview-img').classList.add('hidden');
-      document.getElementById('preview-placeholder').classList.remove('hidden'); document.getElementById('ocr-progress-box').classList.add('hidden');
-      document.getElementById('ocr-raw-box').classList.add('hidden'); currentPhotoBase64 = ''; recalcPreview();
+      document.getElementById('input-akhir').value = '';
+      document.getElementById('preview-img').classList.add('hidden');
+      document.getElementById('preview-placeholder').classList.remove('hidden');
+      document.getElementById('ocr-progress-box').classList.add('hidden');
+      document.getElementById('ocr-raw-box').classList.add('hidden');
+      currentPhotoBase64 = ''; recalcPreview();
     }
 
     function buildTable(headers, rowsData) {
@@ -1274,8 +1328,10 @@
     function submitRejectBox(rowNum) { verifyRow(rowNum, false, document.getElementById('rej-inp-' + rowNum).value.trim()); }
 
     function renderKwhTable() {
-      const period = document.getElementById('billing-period').value, list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
-      let tKwh = 0, tRp = 0, sRp = 0; const canVer = canUserVerify();
+      const period = document.getElementById('billing-period').value;
+      const list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
+      let tKwh = 0, tRp = 0, sRp = 0;
+      const canVer = canUserVerify();
       const rows = list.map(function(r) {
         if (r.tipeMeter === 'TENANT') { tKwh += r.terpakai; tRp += r.total; } else { sRp += r.total; }
         const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-blue-600 underline font-semibold">Drive</a>' : '-';
@@ -1288,11 +1344,13 @@
       });
       const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
       box.appendChild(buildTable(['Properti', 'Panel / Tenant', 'Awal', 'Akhir', 'FKM', 'Terpakai', 'Jumlah', 'PPEJ', 'Materai', 'Total', 'Foto', 'Verifikasi Admin'], rows));
-      document.getElementById('stat-tenant-kwh').innerText = fmtNum(tKwh) + ' kWh'; document.getElementById('stat-tenant-rp').innerText = fmtRp(tRp);
-      document.getElementById('stat-suvitama-rp').innerText = fmtRp(sRp); document.getElementById('stat-grand-rp').innerText = fmtRp(tRp + sRp);
+      document.getElementById('stat-tenant-kwh').innerText = fmtNum(tKwh) + ' kWh';
+      document.getElementById('stat-tenant-rp').innerText = fmtRp(tRp);
+      document.getElementById('stat-suvitama-rp').innerText = fmtRp(sRp);
+      document.getElementById('stat-grand-rp').innerText = fmtRp(tRp + sRp);
     }
 
-       function exportKwhExcel() {
+    function exportKwhExcel() {
       const period = document.getElementById('billing-period').value;
       const list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
       if (!list.length) return showToast('Belum ada data pada periode ini.', true);
@@ -1328,12 +1386,15 @@
       document.getElementById('btn-save-user').innerText = 'Simpan Akun User';
     }
 
-    async function saveUserAccount() {
-      const uname = document.getElementById('adm-u-name').value.trim(), upass = document.getElementById('adm-u-pass').value.trim();
+      async function saveUserAccount() {
+      const uname = document.getElementById('adm-u-name').value.trim();
+      const upass = document.getElementById('adm-u-pass').value.trim();
       if (!uname || !upass) return showToast('Isi Username dan Password!', true);
       const checkedProps = Array.from(document.querySelectorAll('.adm-prop-cb:checked')).map(function(cb) { return cb.value; });
       const payload = {
-        action: 'SAVE_USER', username: uname, password: upass,
+        action: 'SAVE_USER',
+        username: uname,
+        password: upass,
         role: document.getElementById('adm-u-role').value,
         email: document.getElementById('adm-u-email').value.trim(),
         permKwh: document.getElementById('adm-p-kwh').checked,
@@ -1344,13 +1405,20 @@
         allowedProps: (checkedProps.length === 4 || !checkedProps.length) ? 'ALL' : checkedProps.join(',')
       };
       const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); await loadFromSheets(); }
-      resetUserForm(); showToast('Akun user ' + uname + ' berhasil disimpan!');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        await loadFromSheets();
+      }
+      resetUserForm();
+      showToast('Akun user ' + uname + ' berhasil disimpan!');
     }
 
     async function deleteUserAccount(uname) {
       const url = localStorage.getItem('suvitama_gas_url');
-      if (url) { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) }); await loadFromSheets(); }
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'DELETE_USER', username: uname }) });
+        await loadFromSheets();
+      }
       showToast('User ' + uname + ' telah dihapus.');
     }
 
@@ -1363,148 +1431,11 @@
         const emailBadge = u.email ? '<span class="text-blue-700 font-semibold">' + u.email + '</span>' : '<span class="text-slate-400">Nonaktif</span>';
         return ['<b>' + u.username + '</b>', u.password, u.role, propBadge, emailBadge, izin || '-', btnEdit + btnDel];
       });
-      const box = document.getElementById('users-table-container'); box.innerHTML = '';
+      const box = document.getElementById('users-table-container');
+      box.innerHTML = '';
       box.appendChild(buildTable(['Username', 'Password', 'Role', 'Properti', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
     }
-    function updateTenantOptions() {
-      const prop = document.getElementById('mnt-prop').value;
-      const list = TENANT_BY_PROP[prop] || ['Gedung Utama'];
-      document.getElementById('mnt-tenant').innerHTML = list.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Tenant / Area Baru...</option>';
-      onTenantSelectChange();
-    }
-
-    function onTenantSelectChange() { document.getElementById('mnt-tenant-custom').classList.toggle('hidden', document.getElementById('mnt-tenant').value !== '__CUSTOM__'); }
-
-    function renderJobTypeOptions() {
-      document.getElementById('mnt-type').innerHTML = jobTypes.map(function(j) { return '<option value="' + j + '">' + j + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Jenis Pekerjaan Baru...</option>';
-      onJobTypeSelectChange();
-    }
-
-    function onJobTypeSelectChange() {
-      const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
-      const box = document.getElementById('add-job-box'); box.classList.toggle('hidden', !isCustom);
-      if (isCustom) document.getElementById('new-job-input').focus();
-    }
-
-    function saveNewJobType() {
-      const inp = document.getElementById('new-job-input'), baru = inp.value.trim();
-      if (!baru) return showToast('Ketik nama jenis pekerjaan terlebih dahulu.', true);
-      if (jobTypes.indexOf(baru) === -1) { jobTypes.push(baru); localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes)); }
-      renderJobTypeOptions(); document.getElementById('mnt-type').value = baru; inp.value = '';
-      document.getElementById('add-job-box').classList.add('hidden'); showToast('Jenis pekerjaan "' + baru + '" ditambahkan!');
-    }
-
-    function handleWorkPhoto(ev, jenis) {
-      const file = ev.target.files[0]; if (!file) return;
-      compressImageToBase64(file, function(b64) { if (jenis === 'sebelum') fotoSebelumBase64 = b64; else fotoSesudahBase64 = b64; });
-    }
-
-    async function addMaintItem() {
-      const tStart = document.getElementById('mnt-start').value;
-      if (!tStart) return showToast('Pilih Tanggal Rencana pekerjaan.', true);
-      const selT = document.getElementById('mnt-tenant').value;
-      const tenantName = selT === '__CUSTOM__' ? document.getElementById('mnt-tenant-custom').value.trim() : selT;
-      if (!tenantName) return showToast('Pilih atau ketik nama Tenant / Area.', true);
-      const t = document.getElementById('mnt-type').value;
-      if (!t || t === '__CUSTOM__') return showToast('Pilih atau simpan Jenis Pekerjaan.', true);
-      const n = document.getElementById('mnt-note').value.trim();
-      const label = n ? t + ' (' + n + ')' : t;
-      const todayStr = new Date().toISOString().split('T')[0];
-
-      document.getElementById('maint-cal-month').value = tStart.substring(0, 7);
-      const btn = document.getElementById('btn-save-maint'); btn.disabled = true; btn.innerText = 'Menyimpan Rencana...';
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) {
-        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_MAINT', property: document.getElementById('mnt-prop').value, tenant: tenantName, type: label, due: tStart, tglDibuat: todayStr }) });
-        await loadFromSheets();
-      }
-      btn.disabled = false; btn.innerText = '+ Simpan Rencana Pekerjaan';
-      document.getElementById('mnt-note').value = '';
-      showToast('Rencana pekerjaan berhasil disimpan!');
-    }
-
-    function openCompleteWorkPanel(rowNum, titleLabel) {
-      fotoSebelumBase64 = ''; fotoSesudahBase64 = '';
-      document.getElementById('complete-work-rownum').value = rowNum;
-      document.getElementById('complete-work-title').innerText = titleLabel;
-      document.getElementById('complete-work-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('comp-foto-sebelum').value = '';
-      document.getElementById('comp-foto-sesudah').value = '';
-      const panel = document.getElementById('complete-work-panel');
-      panel.classList.remove('hidden');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function closeCompleteWorkPanel() { document.getElementById('complete-work-panel').classList.add('hidden'); }
-
-    async function submitCompleteWork() {
-      const rowNum = document.getElementById('complete-work-rownum').value;
-      const tglSelesai = document.getElementById('complete-work-date').value;
-      if (!tglSelesai) return showToast('Pilih Tanggal Selesai.', true);
-      if (!fotoSebelumBase64 || !fotoSesudahBase64) return showToast('Foto Sebelum dan Foto Sesudah wajib diunggah keduanya!', true);
-
-      const btn = document.getElementById('btn-submit-complete'); btn.disabled = true; btn.innerText = 'Mengunggah Foto...';
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url) {
-        const delGcal = (localStorage.getItem('suvitama_gcal_done') || 'UPDATE') === 'DELETE';
-        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'COMPLETE_WORK', rowNum: rowNum, tglSelesai: tglSelesai, fotoSebelumBase64: fotoSebelumBase64, fotoSesudahBase64: fotoSesudahBase64, deleteGcalOnDone: delGcal }) });
-        await loadFromSheets();
-      }
-      btn.disabled = false; btn.innerText = '✓ Simpan Selesai & Foto';
-      closeCompleteWorkPanel();
-      showToast('Pekerjaan selesai & Foto Sebelum + Sesudah tersimpan!');
-    }
-
-    async function exportMaintPdfReport() {
-      const dFrom = document.getElementById('pdf-date-from').value;
-      const dTo = document.getElementById('pdf-date-to').value;
-      if (!dFrom || !dTo) return showToast('Pilih rentang Dari Tanggal dan Sampai Tanggal!', true);
-
-      const filtered = maintItems.filter(function(i) {
-        if (currentProperty !== 'ALL' && i.property !== currentProperty) return false;
-        const dPlan = String(i.due || '').substring(0, 10);
-        const dDone = String(i.tglSelesai || '').substring(0, 10);
-        return (dPlan >= dFrom && dPlan <= dTo) || (dDone >= dFrom && dDone <= dTo);
-      });
-      if (!filtered.length) return showToast('Tidak ada data pekerjaan pada rentang tanggal tersebut.', true);
-
-      const btn = document.getElementById('btn-export-maint-pdf');
-      btn.disabled = true; btn.innerText = 'Menyiapkan PDF & Foto...';
-
-      const allUrls = [];
-      filtered.forEach(function(item) {
-        if (item.fotoSebelum) allUrls.push(item.fotoSebelum);
-        if (item.fotoSesudah) allUrls.push(item.fotoSesudah);
-      });
-
-      let imgMap = {};
-      const url = localStorage.getItem('suvitama_gas_url');
-      if (url && allUrls.length) {
-        try {
-          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'GET_IMAGES_BASE64', urls: allUrls }) });
-          const data = await res.json();
-          if (data.status === 'success') imgMap = data.images || {};
-        } catch (e) {}
-      }
-
-      btn.disabled = false; btn.innerText = '📄 Cetak Laporan PDF (Dengan Foto)';
-
-      let cardsHtml = '';
-      filtered.forEach(function(item, idx) {
-        const b64Seb = item.fotoSebelum ? imgMap[item.fotoSebelum] : '';
-        const b64Ses = item.fotoSesudah ? imgMap[item.fotoSesudah] : '';
-        cardsHtml += '<div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:16px; page-break-inside:avoid;">' +
-          '<div style="display:flex; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">' +
-          '<div><b>' + (idx + 1) + '. [' + item.property + '] ' + item.type + '</b><br><span style="font-size:11px; color:#475569;">Tenant / Area: ' + (item.tenant || '-') + '</span></div>' +
-          '<div style="text-align:right; font-size:11px;">Tgl Rencana: <b>' + String(item.due).substring(0, 10) + '</b><br>Tgl Selesai: <b>' + String(item.tglSelesai || '-').substring(0, 10) + '</b><br>Status: <b>' + (item.statusKerja || 'Rencana') + '</b></div>' +
-          '</div>' +
-          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">' +
-          '<div style="text-align:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"><div style="font-size:11px; font-weight:bold; color:#b91c1c; margin-bottom:6px;">FOTO SEBELUM</div>' + (b64Seb ? '<img src="' + b64Seb + '" style="max-height:210px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:40px 0; color:#94a3b8; font-size:11px;">Belum ada foto</div>') + '</div>' +
-          '<div style="text-align:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"><div style="font-size:11px; font-weight:bold; color:#047857; margin-bottom:6px;">FOTO SESUDAH</div>' + (b64Ses ? '<img src="' + b64Ses + '" style="max-height:210px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:40px 0; color:#94a3b8; font-size:11px;">Belum ada foto</div>') + '</div>' +
-          '</div></div>';
-      });
-
-            const win = window.open('', '_blank');
+      const win = window.open('', '_blank');
       win.document.write('<html><head><title>Laporan Pekerjaan PT Suvitama (' + dFrom + ' s/d ' + dTo + ')</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}@media print{.no-print{display:none;}}</style></head><body>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #059669; padding-bottom:12px; margin-bottom:18px;">' +
         '<div><h2 style="margin:0; color:#059669;">PT SUVITAMA — LAPORAN HASIL PERAWATAN &amp; PERBAIKAN</h2><p style="margin:4px 0 0; font-size:12px; color:#475569;">Properti: <b>' + (currentProperty === 'ALL' ? 'Semua Properti' : currentProperty) + '</b> • Periode: <b>' + dFrom + '</b> s/d <b>' + dTo + '</b></p></div>' +
@@ -1696,7 +1627,7 @@
       } catch (e) {}
       hargaInp.placeholder = oldPh;
     }
-       function getCheapestOption() {
+    function getCheapestOption() {
       const qty = parseFloat(document.getElementById('pr-qty').value) || 1;
       const opts = [];
       for (let i = 1; i <= 3; i++) {
@@ -1751,6 +1682,7 @@
       quoteFilesBase64 = { 1: '', 2: '', 3: '' }; document.getElementById('pr-photo-status').innerText = 'Belum ada foto'; prPhotoBase64 = '';
       recalcPurchasePreview(); showToast('Pengajuan pembelian tersimpan!');
     }
+
     let isEditingPrRow = false;
     function openUserCounterBox(rowNum) { isEditingPrRow = true; document.getElementById('pr-user-box-' + rowNum).classList.remove('hidden'); }
     async function submitUserCounterLink(rowNum, itemId) {
@@ -1806,19 +1738,19 @@
         if (item.status.indexOf('Ditolak') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Ditolak ✗</span>';
         if (item.status.indexOf('Link Diubah') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">🔄 Link Diubah</span>';
         if (item.status.indexOf('Dikonfirmasi') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">👍 Dikonfirmasi</span>';
-        if (item.status.indexOf('Usulan Link') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">📩 Usulan Link</span>';
-        if (item.status.indexOf('Selesai') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">✅ Selesai</span>';
-        const noteHtml = item.catatanApproval ? '<div class="mt-1 p-1.5 rounded bg-amber-50 border border-amber-200 text-[11px]"><b>Note:</b> ' + item.catatanApproval + '</div>' : '';
-        let userBtn = '';
-        if (item.status.indexOf('Link Diubah') !== -1 || item.status.indexOf('Ditolak') !== -1) {
-          userBtn = '<div class="flex flex-wrap gap-1 mt-1.5">' + (item.status.indexOf('Link Diubah') !== -1 ? '<button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false,\'' + item.id + '\')" class="px-2 py-1 bg-indigo-600 text-white rounded text-[10px] font-bold">✓ Sesuai</button>' : '') + '<button onclick="openUserCounterBox(' + item.rowNum + ')" class="px-2 py-1 bg-amber-600 text-white rounded text-[10px] font-bold">🔄 Link Balik</button></div>' +
-            '<div id="pr-user-box-' + item.rowNum + '" class="hidden mt-2 p-2 bg-amber-50 border border-amber-300 rounded-lg space-y-1 text-left"><input type="text" id="pr-unote-inp-' + item.rowNum + '" placeholder="Catatan..." class="w-full border rounded px-2 py-1 text-[11px]" /><input type="url" id="pr-ulink-inp-' + item.rowNum + '" placeholder="Link baru..." class="w-full border rounded px-2 py-1 text-[11px]" /><div class="grid grid-cols-2 gap-1"><input type="text" id="pr-umerek-inp-' + item.rowNum + '" placeholder="Merek" class="border rounded px-2 py-1 text-[11px]" /><input type="number" id="pr-uharga-inp-' + item.rowNum + '" placeholder="Harga" class="border rounded px-2 py-1 text-[11px]" /></div><button onclick="submitUserCounterLink(' + item.rowNum + ',\'' + item.id + '\')" class="bg-amber-600 text-white px-2 py-1 rounded text-[10px]">Kirim</button> <button onclick="isEditingPrRow=false;renderPurchaseTable();" class="bg-slate-200 px-2 py-1 rounded text-[10px]">Batal</button></div>';
-        }
-        let admBtn = '';
-        if (canApprove) {
-          admBtn = '<div class="flex flex-wrap gap-1 mt-1.5"><button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false,\'' + item.id + '\')" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button><button onclick="openPrApproveBox(' + item.rowNum + ')" class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px]">Note/Link</button><button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false,\'' + item.id + '\')" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' + (isAdm ? '<button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button>' : '') + '</div>' +
-            '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2 bg-slate-50 border border-slate-300 rounded-lg space-y-1 text-left"><input type="text" id="pr-note-inp-' + item.rowNum + '" placeholder="Note admin..." class="w-full border rounded px-2 py-1 text-[11px]" /><input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Link pengganti..." class="w-full border rounded px-2 py-1 text-[11px]" /><div class="grid grid-cols-2 gap-1"><input type="text" id="pr-merek-inp-' + item.rowNum + '" placeholder="Merek baru" class="border rounded px-2 py-1 text-[11px]" /><input type="number" id="pr-harga-inp-' + item.rowNum + '" placeholder="Harga baru" class="border rounded px-2 py-1 text-[11px]" /></div><button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true,\'' + item.id + '\')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px]">Ganti Link</button> <button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true,\'' + item.id + '\')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px]">Tolak</button> <button onclick="isEditingPrRow=false;renderPurchaseTable();" class="bg-slate-200 px-2 py-1 rounded text-[10px]">Batal</button></div>';
-        }
+if (item.status.indexOf('Usulan Link') !== -1) badge = '📩 Usulan Link';
+if (item.status.indexOf('Selesai') !== -1) badge = '✅ Selesai';
+const noteHtml = item.catatanApproval ? 'Note: ' + item.catatanApproval + '' : '';
+let userBtn = '';
+if (item.status.indexOf('Link Diubah') !== -1 || item.status.indexOf('Ditolak') !== -1) {
+userBtn = '' + (item.status.indexOf('Link Diubah') !== -1 ? '✓ Sesuai' : '') + '🔄 Link Balik' +
+'Kirim Batal';
+}
+let admBtn = '';
+if (canApprove) {
+admBtn = 'ACCNote/LinkSelesai' + (isAdm ? 'Hapus' : '') + '' +
+'Ganti Link Tolak Batal';
+}
 return [idx + 1, '' + item.namaBarang + '
 ' + (item.spec || '-') + '
 ' + item.tanggal + ' • ' + item.pemohon + '', '' + item.qty + ' ' + satLabel + '', compHtml || '-', '' + fmtRp(item.hargaTermurah) + '
@@ -1827,7 +1759,7 @@ return [idx + 1, '' + item.namaBarang + '
 box.innerHTML = '';
 box.appendChild(buildTable(['No', 'Description & Specification', 'QTY', 'Perbandingan 3 Vendor / Link', 'Harga Terpilih', 'Total Harga', 'Foto', 'Status / Aksi'], rows));
 }
-       function fmtIndoDate(dStr) {
+        function fmtIndoDate(dStr) {
       if (!dStr) return '-';
       const p = String(dStr).substring(0, 10).split('-');
       return p.length < 3 ? dStr : parseInt(p[2], 10) + ' ' + (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
@@ -1928,6 +1860,7 @@ box.scrollTop = box.scrollHeight;
 function fmtNum(n) { return (Number(n) || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
 
+    
       
   </script>
 </body>
