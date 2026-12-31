@@ -906,12 +906,7 @@ const tarif = parseFloat(document.getElementById('air-tarif').value) || 0, batas
 const kubik = akhir > awal ? (akhir - awal) : 0;
 if (mode === 'HARIAN') {
 const liveBaru = getLiveAirTotalThisMonth() + kubik, isLeak = kubik > batas;
-document.getElementById('air-prev-kubik').innerHTML = (isLeak ? '+' + fmtNum(kubik) + ' m³ ⚠️ LONJAKAN!' : '+' + fmtNum(kubik) + ' m³ (Normal ✓)') + '
-Total Live Bulan Ini: ' + fmtNum(liveBaru) + ' m³';
-} else {
-document.getElementById('air-prev-kubik').innerText = fmtNum(kubik) + ' m³ (' + fmtRp(hitungEstimasiPamJaya(kubik, tarif)) + ')';
-}
-}
+
         function recalcAirPreview() {
       const mode = document.getElementById('air-jenis-catat') ? document.getElementById('air-jenis-catat').value : 'HARIAN';
       const awal = parseFloat(document.getElementById('air-awal').value) || 0;
@@ -1230,25 +1225,6 @@ await loadFromSheets(); showToast(isCorrect ? 'Data diverifikasi BENAR ✓' : 'S
 }
 function openRejectBox(rowNum) { document.getElementById('rej-box-' + rowNum).classList.remove('hidden'); document.getElementById('rej-inp-' + rowNum).focus(); }
 function submitRejectBox(rowNum) { verifyRow(rowNum, false, document.getElementById('rej-inp-' + rowNum).value.trim()); }
-function renderKwhTable() {
-const period = document.getElementById('billing-period').value, list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
-let tKwh = 0, tRp = 0, sRp = 0; const canVer = canUserVerify();
-const rows = list.map(function(r) {
-if (r.tipeMeter === 'TENANT') { tKwh += r.terpakai; tRp += r.total; } else { sRp += r.total; }
-const foto = r.photoUrl ? 'Drive' : '-';
-let badge = 'Menunggu Cek';
-if (r.statusCek && r.statusCek.indexOf('BENAR') !== -1) badge = 'BENAR ✓';
-if (r.statusCek && r.statusCek.indexOf('SALAH') !== -1) badge = 'SALAH ✗';
-const noteHtml = r.catatanAdmin ? 'Note: ' + r.catatanAdmin + '' : '';
-const btns = canVer ? '✓ Benar✗ SalahSimpan Note' : '';
-return [r.property, '' + r.panelId + '
-' + r.tenant + ' (' + r.tipeMeter + ')', fmtNum(r.awal), '' + fmtNum(r.akhir) + '', r.fkm, fmtNum(r.terpakai), fmtRp(r.jumlah), fmtRp(r.ppej), fmtRp(r.materai), '' + fmtRp(r.total) + '', foto, '' + badge + noteHtml + '' + btns];
-});
-const box = document.getElementById('kwh-table-container'); box.innerHTML = '';
-box.appendChild(buildTable(['Properti', 'Panel / Tenant', 'Awal', 'Akhir', 'FKM', 'Terpakai', 'Jumlah', 'PPEJ', 'Materai', 'Total', 'Foto', 'Verifikasi Admin'], rows));
-document.getElementById('stat-tenant-kwh').innerText = fmtNum(tKwh) + ' kWh'; document.getElementById('stat-tenant-rp').innerText = fmtRp(tRp);
-document.getElementById('stat-suvitama-rp').innerText = fmtRp(sRp); document.getElementById('stat-grand-rp').innerText = fmtRp(tRp + sRp);
-}
 function exportKwhExcel() {
 const period = document.getElementById('billing-period').value, list = kwhLogs.filter(function(r) { return r.period === period && (currentProperty === 'ALL' || r.property === currentProperty); });
 if (!list.length) return showToast('Belum ada data pada periode ini.', true);
