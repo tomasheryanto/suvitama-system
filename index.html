@@ -1421,7 +1421,6 @@
       }
       showToast('User ' + uname + ' telah dihapus.');
     }
-
     function renderUsersTable() {
       const rows = appUsers.map(function(u) {
         const izin = [u.permKwh ? 'Listrik & Air' : '', u.permMaint ? 'Perawatan' : '', u.permLegal ? 'Perizinan' : '', u.permVerify ? 'Verif/Hapus' : '', u.permApprovePr ? 'Approval PR Only' : ''].filter(Boolean).join(', ');
@@ -1435,7 +1434,134 @@
       box.innerHTML = '';
       box.appendChild(buildTable(['Username', 'Password', 'Role', 'Properti', 'Email Kalender', 'Hak Akses Menu', 'Aksi'], rows));
     }
-      const win = window.open('', '_blank');
+
+        function updateTenantOptions() {
+      const prop = document.getElementById('mnt-prop').value;
+      const list = TENANT_BY_PROP[prop] || ['Gedung Utama'];
+      document.getElementById('mnt-tenant').innerHTML = list.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Tenant / Area Baru...</option>';
+      onTenantSelectChange();
+    }
+
+    function onTenantSelectChange() {
+      document.getElementById('mnt-tenant-custom').classList.toggle('hidden', document.getElementById('mnt-tenant').value !== '__CUSTOM__');
+    }
+
+    function renderJobTypeOptions() {
+      document.getElementById('mnt-type').innerHTML = jobTypes.map(function(j) { return '<option value="' + j + '">' + j + '</option>'; }).join('') + '<option value="__CUSTOM__">+ Tambah Jenis Pekerjaan Baru...</option>';
+      onJobTypeSelectChange();
+    }
+
+    function onJobTypeSelectChange() {
+      const isCustom = document.getElementById('mnt-type').value === '__CUSTOM__';
+      const box = document.getElementById('add-job-box');
+      box.classList.toggle('hidden', !isCustom);
+      if (isCustom) document.getElementById('new-job-input').focus();
+    }
+
+    function saveNewJobType() {
+      const inp = document.getElementById('new-job-input'), baru = inp.value.trim();
+      if (!baru) return showToast('Ketik nama jenis pekerjaan terlebih dahulu.', true);
+      if (jobTypes.indexOf(baru) === -1) { jobTypes.push(baru); localStorage.setItem('suvitama_job_types', JSON.stringify(jobTypes)); }
+      renderJobTypeOptions(); document.getElementById('mnt-type').value = baru; inp.value = '';
+      document.getElementById('add-job-box').classList.add('hidden'); showToast('Jenis pekerjaan "' + baru + '" ditambahkan!');
+    }
+
+    function handleWorkPhoto(ev, jenis) {
+      const file = ev.target.files[0]; if (!file) return;
+      compressImageToBase64(file, function(b64) { if (jenis === 'sebelum') fotoSebelumBase64 = b64; else fotoSesudahBase64 = b64; });
+    }
+
+    async function addMaintItem() {
+      const tStart = document.getElementById('mnt-start').value;
+      if (!tStart) return showToast('Pilih Tanggal Rencana pekerjaan.', true);
+      const selT = document.getElementById('mnt-tenant').value;
+      const tenantName = selT === '__CUSTOM__' ? document.getElementById('mnt-tenant-custom').value.trim() : selT;
+      if (!tenantName) return showToast('Pilih atau ketik nama Tenant / Area.', true);
+      const t = document.getElementById('mnt-type').value;
+      if (!t || t === '__CUSTOM__') return showToast('Pilih atau simpan Jenis Pekerjaan.', true);
+      const n = document.getElementById('mnt-note').value.trim();
+      const label = n ? t + ' (' + n + ')' : t;
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      document.getElementById('maint-cal-month').value = tStart.substring(0, 7);
+      const btn = document.getElementById('btn-save-maint'); btn.disabled = true; btn.innerText = 'Menyimpan Rencana...';
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ADD_MAINT', property: document.getElementById('mnt-prop').value, tenant: tenantName, type: label, due: tStart, tglDibuat: todayStr }) });
+        await loadFromSheets();
+      }
+      btn.disabled = false; btn.innerText = '+ Simpan Rencana Pekerjaan';
+      document.getElementById('mnt-note').value = '';
+      showToast('Rencana pekerjaan berhasil disimpan!');
+    }
+
+    function openCompleteWorkPanel(rowNum, titleLabel) {
+      fotoSebelumBase64 = ''; fotoSesudahBase64 = '';
+      document.getElementById('complete-work-rownum').value = rowNum;
+      document.getElementById('complete-work-title').innerText = titleLabel;
+      document.getElementById('complete-work-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('comp-foto-sebelum').value = '';
+      document.getElementById('comp-foto-sesudah').value = '';
+      const panel = document.getElementById('complete-work-panel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeCompleteWorkPanel() { document.getElementById('complete-work-panel').classList.add('hidden'); }
+
+    async function submitCompleteWork() {
+      const rowNum = document.getElementById('complete-work-rownum').value;
+      const tglSelesai = document.getElementById('complete-work-date').value;
+      if (!tglSelesai) return showToast('Pilih Tanggal Selesai.', true);
+      if (!fotoSebelumBase64 || !fotoSesudahBase64) return showToast('Foto Sebelum dan Foto Sesudah wajib diunggah keduanya!', true);
+
+      const btn = document.getElementById('btn-submit-complete'); btn.disabled = true; btn.innerText = 'Mengunggah Foto...';
+      const url = localStorage.getItem('suvitama_gas_url');
+      if (url) {
+        const delGcal = (localStorage.getItem('suvitama_gcal_done') || 'UPDATE') === 'DELETE';
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'COMPLETE_WORK', rowNum: rowNum, tglSelesai: tglSelesai, fotoSebelumBase64: fotoSebelumBase64, fotoSesudahBase64: fotoSesudahBase64, deleteGcalOnDone: delGcal }) });
+        await loadFromSheets();
+      }
+      btn.disabled = false; btn.innerText = '✓ Simpan Selesai & Foto';
+      closeCompleteWorkPanel();
+      showToast('Pekerjaan selesai & Foto Sebelum + Sesudah tersimpan!');
+    }
+
+    async function exportMaintPdfReport() {
+      const dFrom = document.getElementById('pdf-date-from').value, dTo = document.getElementById('pdf-date-to').value;
+      if (!dFrom || !dTo) return showToast('Pilih rentang Dari Tanggal dan Sampai Tanggal!', true);
+      const filtered = maintItems.filter(function(i) {
+        if (currentProperty !== 'ALL' && i.property !== currentProperty) return false;
+        const dPlan = String(i.due || '').substring(0, 10), dDone = String(i.tglSelesai || '').substring(0, 10);
+        return (dPlan >= dFrom && dPlan <= dTo) || (dDone >= dFrom && dDone <= dTo);
+      });
+      if (!filtered.length) return showToast('Tidak ada data pekerjaan pada rentang tanggal tersebut.', true);
+      const btn = document.getElementById('btn-export-maint-pdf'); btn.disabled = true; btn.innerText = 'Menyiapkan PDF & Foto...';
+      const allUrls = [];
+      filtered.forEach(function(item) { if (item.fotoSebelum) allUrls.push(item.fotoSebelum); if (item.fotoSesudah) allUrls.push(item.fotoSesudah); });
+      let imgMap = {}; const url = localStorage.getItem('suvitama_gas_url');
+      if (url && allUrls.length) {
+        try {
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'GET_IMAGES_BASE64', urls: allUrls }) });
+          const data = await res.json();
+          if (data.status === 'success') imgMap = data.images || {};
+        } catch (e) {}
+      }
+      btn.disabled = false; btn.innerText = '📄 Cetak Laporan PDF (Dengan Foto)';
+      let cardsHtml = '';
+      filtered.forEach(function(item, idx) {
+        const b64Seb = item.fotoSebelum ? imgMap[item.fotoSebelum] : '', b64Ses = item.fotoSesudah ? imgMap[item.fotoSesudah] : '';
+        cardsHtml += '<div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:16px; page-break-inside:avoid;">' +
+          '<div style="display:flex; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">' +
+          '<div><b>' + (idx + 1) + '. [' + item.property + '] ' + item.type + '</b><br><span style="font-size:11px; color:#475569;">Tenant / Area: ' + (item.tenant || '-') + '</span></div>' +
+          '<div style="text-align:right; font-size:11px;">Tgl Rencana: <b>' + String(item.due).substring(0, 10) + '</b><br>Tgl Selesai: <b>' + String(item.tglSelesai || '-').substring(0, 10) + '</b><br>Status: <b>' + (item.statusKerja || 'Rencana') + '</b></div>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">' +
+          '<div style="text-align:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"><div style="font-size:11px; font-weight:bold; color:#b91c1c; margin-bottom:6px;">FOTO SEBELUM</div>' + (b64Seb ? '<img src="' + b64Seb + '" style="max-height:210px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:40px 0; color:#94a3b8; font-size:11px;">Belum ada foto</div>') + '</div>' +
+          '<div style="text-align:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"><div style="font-size:11px; font-weight:bold; color:#047857; margin-bottom:6px;">FOTO SESUDAH</div>' + (b64Ses ? '<img src="' + b64Ses + '" style="max-height:210px; max-width:100%; border-radius:6px; object-fit:contain;" />' : '<div style="padding:40px 0; color:#94a3b8; font-size:11px;">Belum ada foto</div>') + '</div>' +
+          '</div></div>';
+      });
+            const win = window.open('', '_blank');
       win.document.write('<html><head><title>Laporan Pekerjaan PT Suvitama (' + dFrom + ' s/d ' + dTo + ')</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}@media print{.no-print{display:none;}}</style></head><body>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #059669; padding-bottom:12px; margin-bottom:18px;">' +
         '<div><h2 style="margin:0; color:#059669;">PT SUVITAMA — LAPORAN HASIL PERAWATAN &amp; PERBAIKAN</h2><p style="margin:4px 0 0; font-size:12px; color:#475569;">Properti: <b>' + (currentProperty === 'ALL' ? 'Semua Properti' : currentProperty) + '</b> • Periode: <b>' + dFrom + '</b> s/d <b>' + dTo + '</b></p></div>' +
@@ -1599,7 +1725,6 @@
       win.document.close();
       setTimeout(function() { win.print(); }, 600);
     }
-
     let quoteFilesBase64 = { 1: '', 2: '', 3: '' };
     function handleQuoteFile(ev, idx) {
       const file = ev.target.files[0]; if (!file) return;
@@ -1640,7 +1765,6 @@
       opts.sort(function(a, b) { return a.harga - b.harga; });
       return { best: opts[0], qty: qty, total: opts[0].harga * qty };
     }
-
     function recalcPurchasePreview() {
       const res = getCheapestOption();
       for (let i = 1; i <= 3; i++) {
@@ -1650,7 +1774,6 @@
       }
       document.getElementById('pr-calc-badge').innerText = res.best ? 'Rekomendasi Termurah: ' + res.best.merek + ' (' + fmtRp(res.best.harga) + ') • Total: ' + fmtRp(res.total) : 'Total Termurah: Rp 0';
     }
-
     async function savePurchaseItem() {
       const tanggal = document.getElementById('pr-date').value, pemohon = document.getElementById('pr-pemohon').value.trim();
       const purpose = document.getElementById('pr-purpose').value.trim(), dueDate = document.getElementById('pr-duedate').value;
@@ -1682,7 +1805,6 @@
       quoteFilesBase64 = { 1: '', 2: '', 3: '' }; document.getElementById('pr-photo-status').innerText = 'Belum ada foto'; prPhotoBase64 = '';
       recalcPurchasePreview(); showToast('Pengajuan pembelian tersimpan!');
     }
-
     let isEditingPrRow = false;
     function openUserCounterBox(rowNum) { isEditingPrRow = true; document.getElementById('pr-user-box-' + rowNum).classList.remove('hidden'); }
     async function submitUserCounterLink(rowNum, itemId) {
@@ -1718,10 +1840,13 @@
       const p = str.split('||'), h = parseFloat(p[1]) || 0;
       return { merek: p[0] || '-', harga: h, link: p[2] || '', quoteUrl: p[3] || '', isBest: h > 0 && h === bestPrice };
     }
-    function renderPurchaseTable() {
+        function renderPurchaseTable() {
       if (isEditingPrRow) return;
-      const box = document.getElementById('purchase-table-container'); if (!box) return;
-      const isAdm = currentUser && currentUser.role === 'ADMIN', canApprove = isAdm || (currentUser && (currentUser.permVerify || currentUser.permApprovePr));
+      const box = document.getElementById('purchase-table-container');
+      if (!box) return;
+      const isAdm = currentUser && currentUser.role === 'ADMIN';
+      const canApprove = isAdm || (currentUser && (currentUser.permVerify || currentUser.permApprovePr));
+
       const rows = purchaseItems.map(function(item, idx) {
         const satLabel = String(item.satuan || 'set').split('|')[0];
         const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
@@ -1738,28 +1863,30 @@
         if (item.status.indexOf('Ditolak') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Ditolak ✗</span>';
         if (item.status.indexOf('Link Diubah') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">🔄 Link Diubah</span>';
         if (item.status.indexOf('Dikonfirmasi') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">👍 Dikonfirmasi</span>';
-if (item.status.indexOf('Usulan Link') !== -1) badge = '📩 Usulan Link';
-if (item.status.indexOf('Selesai') !== -1) badge = '✅ Selesai';
-const noteHtml = item.catatanApproval ? 'Note: ' + item.catatanApproval + '' : '';
-let userBtn = '';
-if (item.status.indexOf('Link Diubah') !== -1 || item.status.indexOf('Ditolak') !== -1) {
-userBtn = '' + (item.status.indexOf('Link Diubah') !== -1 ? '✓ Sesuai' : '') + '🔄 Link Balik' +
-'Kirim Batal';
-}
-let admBtn = '';
-if (canApprove) {
-admBtn = 'ACCNote/LinkSelesai' + (isAdm ? 'Hapus' : '') + '' +
-'Ganti Link Tolak Batal';
-}
-return [idx + 1, '' + item.namaBarang + '
-' + (item.spec || '-') + '
-' + item.tanggal + ' • ' + item.pemohon + '', '' + item.qty + ' ' + satLabel + '', compHtml || '-', '' + fmtRp(item.hargaTermurah) + '
-(' + item.merekTerpilih + ')', '' + fmtRp(item.totalHarga) + '', foto, '' + badge + noteHtml + userBtn + admBtn + ''];
-});
-box.innerHTML = '';
-box.appendChild(buildTable(['No', 'Description & Specification', 'QTY', 'Perbandingan 3 Vendor / Link', 'Harga Terpilih', 'Total Harga', 'Foto', 'Status / Aksi'], rows));
-}
-        function fmtIndoDate(dStr) {
+        if (item.status.indexOf('Usulan Link') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">📩 Usulan Link</span>';
+        if (item.status.indexOf('Selesai') !== -1) badge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">✅ Selesai</span>';
+        const noteHtml = item.catatanApproval ? '<div class="mt-1 p-1.5 rounded bg-amber-50 border border-amber-200 text-[11px]"><b>Note:</b> ' + item.catatanApproval + '</div>' : '';
+
+        let userBtn = '';
+        if (item.status.indexOf('Link Diubah') !== -1 || item.status.indexOf('Ditolak') !== -1) {
+          userBtn = '<div class="flex flex-wrap gap-1 mt-1.5">' + (item.status.indexOf('Link Diubah') !== -1 ? '<button onclick="submitPrAction(' + item.rowNum + ',\'👍 Dikonfirmasi Pemohon\',false,\'' + item.id + '\')" class="px-2 py-1 bg-indigo-600 text-white rounded text-[10px] font-bold">✓ Sesuai</button>' : '') + '<button onclick="openUserCounterBox(' + item.rowNum + ')" class="px-2 py-1 bg-amber-600 text-white rounded text-[10px] font-bold">🔄 Link Balik</button></div>' +
+            '<div id="pr-user-box-' + item.rowNum + '" class="hidden mt-2 p-2 bg-amber-50 border border-amber-300 rounded-lg space-y-1 text-left"><input type="text" id="pr-unote-inp-' + item.rowNum + '" placeholder="Catatan..." class="w-full border rounded px-2 py-1 text-[11px]" /><input type="url" id="pr-ulink-inp-' + item.rowNum + '" placeholder="Link baru..." class="w-full border rounded px-2 py-1 text-[11px]" /><div class="grid grid-cols-2 gap-1"><input type="text" id="pr-umerek-inp-' + item.rowNum + '" placeholder="Merek" class="border rounded px-2 py-1 text-[11px]" /><input type="number" id="pr-uharga-inp-' + item.rowNum + '" placeholder="Harga" class="border rounded px-2 py-1 text-[11px]" /></div><button onclick="submitUserCounterLink(' + item.rowNum + ',\'' + item.id + '\')" class="bg-amber-600 text-white px-2 py-1 rounded text-[10px]">Kirim</button> <button onclick="isEditingPrRow=false;renderPurchaseTable();" class="bg-slate-200 px-2 py-1 rounded text-[10px]">Batal</button></div>';
+        }
+
+        let admBtn = '';
+        if (canApprove) {
+          admBtn = '<div class="flex flex-wrap gap-1 mt-1.5"><button onclick="submitPrAction(' + item.rowNum + ',\'Disetujui ✓\',false,\'' + item.id + '\')" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px]">ACC</button><button onclick="openPrApproveBox(' + item.rowNum + ')" class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px]">Note/Link</button><button onclick="submitPrAction(' + item.rowNum + ',\'✅ Selesai Dibeli\',false,\'' + item.id + '\')" class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px]">Selesai</button>' + (isAdm ? '<button onclick="deletePurchaseRow(\'' + item.id + '\')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[10px]">Hapus</button>' : '') + '</div>' +
+            '<div id="pr-edit-box-' + item.rowNum + '" class="hidden mt-2 p-2 bg-slate-50 border border-slate-300 rounded-lg space-y-1 text-left"><input type="text" id="pr-note-inp-' + item.rowNum + '" placeholder="Note admin..." class="w-full border rounded px-2 py-1 text-[11px]" /><input type="url" id="pr-link-inp-' + item.rowNum + '" placeholder="Link pengganti..." class="w-full border rounded px-2 py-1 text-[11px]" /><div class="grid grid-cols-2 gap-1"><input type="text" id="pr-merek-inp-' + item.rowNum + '" placeholder="Merek baru" class="border rounded px-2 py-1 text-[11px]" /><input type="number" id="pr-harga-inp-' + item.rowNum + '" placeholder="Harga baru" class="border rounded px-2 py-1 text-[11px]" /></div><button onclick="submitPrAction(' + item.rowNum + ',\'🔄 Link Diubah — Cek Pemohon\',true,\'' + item.id + '\')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px]">Ganti Link</button> <button onclick="submitPrAction(' + item.rowNum + ',\'Ditolak / Stok Habis ✗\',true,\'' + item.id + '\')" class="bg-rose-600 text-white px-2 py-1 rounded text-[10px]">Tolak</button> <button onclick="isEditingPrRow=false;renderPurchaseTable();" class="bg-slate-200 px-2 py-1 rounded text-[10px]">Batal</button></div>';
+        }
+
+        return [idx + 1, '<b>' + item.namaBarang + '</b><br><span class="text-[11px] text-slate-500">' + (item.spec || '-') + '</span><br><span class="text-[10px] text-slate-400">' + item.tanggal + ' • ' + item.pemohon + '</span>', '<b>' + item.qty + ' ' + satLabel + '</b>', compHtml || '-', '<b>' + fmtRp(item.hargaTermurah) + '</b><br><span class="text-[11px] text-emerald-700">(' + item.merekTerpilih + ')</span>', '<b class="text-emerald-900">' + fmtRp(item.totalHarga) + '</b>', foto, '<div>' + badge + noteHtml + userBtn + admBtn + '</div>'];
+      });
+
+      box.innerHTML = '';
+      box.appendChild(buildTable(['No', 'Description & Specification', 'QTY', 'Perbandingan 3 Vendor / Link', 'Harga Terpilih', 'Total Harga', 'Foto', 'Status / Aksi'], rows));
+    }
+
+      function fmtIndoDate(dStr) {
       if (!dStr) return '-';
       const p = String(dStr).substring(0, 10).split('-');
       return p.length < 3 ? dStr : parseInt(p[2], 10) + ' ' + (NAMA_BULAN[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
@@ -1845,22 +1972,23 @@ if (isWinOpen) { lastSeenChatId = latest.id; localStorage.setItem('suvitama_last
 }
 renderChatMessages();
 }
-function renderChatMessages() {
-const box = document.getElementById('chat-messages-box'); if (!box) return;
-const me = currentUser ? currentUser.username.toLowerCase() : '';
-box.innerHTML = chatLogs.map(function(c) {
-const isMe = c.sender.toLowerCase() === me;
-let bubble = isMe ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800';
-if (c.type === 'BUZZ') bubble = 'bg-rose-600 text-white font-extrabold animate-pulse';
-else if (c.type === 'STICKER') bubble = 'bg-sky-100 border border-sky-300 text-sky-950 font-bold';
-return '' + c.sender + ' • ' + c.waktu + '' + c.message + '';
-}).join('');
-box.scrollTop = box.scrollHeight;
-}
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      if (!box) return;
+      const me = currentUser ? currentUser.username.toLowerCase() : '';
+      box.innerHTML = chatLogs.map(function(c) {
+        const isMe = c.sender.toLowerCase() === me;
+        let bubble = isMe ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800';
+        if (c.type === 'BUZZ') bubble = 'bg-rose-600 text-white font-extrabold animate-pulse';
+        else if (c.type === 'STICKER') bubble = 'bg-sky-100 border border-sky-300 text-sky-950 font-bold';
+        return '<div class="flex flex-col ' + (isMe ? 'items-end' : 'items-start') + '"><span class="text-[10px] text-slate-400 mb-0.5">' + c.sender + ' • ' + c.waktu + '</span><div class="px-3 py-1.5 rounded-2xl max-w-[85%] ' + bubble + '">' + c.message + '</div></div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
 function fmtNum(n) { return (Number(n) || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
 
-    
       
   </script>
 </body>
