@@ -712,12 +712,100 @@
             <div id="users-table-container" class="pt-3 border-t overflow-x-auto"></div>
           </div>
 
-          <div class="lg:col-span-5 space-y-4">
+                 <div class="lg:col-span-5 space-y-4">
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
               <h2 class="font-bold text-sm">Pengaturan Nama Perusahaan</h2>
               <p class="text-xs text-slate-500">Ubah nama perusahaan yang tampil di halaman login, header, dan kop cetakan PDF:</p>
               <div class="flex gap-2">
-<script>
+                <input type="text" id="cfg-company-name" value="PT SUVITAMA" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                <button type="button" onclick="saveCompanyName()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap">Simpan</button>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Nada Suara Notifikasi &amp; Pengingat</h2>
+              <div class="flex gap-2">
+                <select id="sound-type-select" onchange="saveSoundChoice()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                  <option value="DINGDONG">1. Ding-Dong Hotel / Gedung (Lembut)</option>
+                  <option value="CHIME">2. Chime Modern (3 Nada Naik)</option>
+                  <option value="CRYSTAL">3. Bel Kristal (Denting Halus)</option>
+                  <option value="ALERT">4. Alarm Tegas (2x Bip Cepat)</option>
+                </select>
+                <button type="button" onclick="playBellSound()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap">🔊 Coba</button>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Pengaturan Google Calendar saat Selesai</h2>
+              <select id="gcal-done-mode" onchange="localStorage.setItem('suvitama_gcal_done', this.value); showToast('Pengaturan Google Calendar disimpan!');" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                <option value="UPDATE">Ubah Judul Jadi [SELESAI ✓] di Kalender</option>
+                <option value="DELETE">Hapus Otomatis dari Google Calendar (Web Tetap Ada)</option>
+              </select>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h2 class="font-bold text-sm">Koneksi Google Apps Script</h2>
+              <input type="url" id="gas-url" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+              <button onclick="saveGasUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Simpan &amp; Hubungkan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WIDGET LIVE CHAT & BUZZ TIM SUVITAMA -->
+  <div id="chat-floating-root" class="hidden fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div id="chat-window" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-xs tracking-wide">💬 Chat Tim Operasional</h3>
+          <p class="text-[10px] text-emerald-100">Auto-Sync • Klik BUZZ untuk perhatian!</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="sendChatMsg('BUZZ', 'BUZZ!!! 🔔')" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow animate-pulse">🔔 BUZZ!</button>
+          <button type="button" onclick="toggleChatBox()" class="text-white/90 hover:text-white text-sm font-bold px-1.5">✕</button>
+        </div>
+      </div>
+      <div id="chat-messages-box" class="h-72 overflow-y-auto p-3 space-y-2.5 bg-slate-50 text-xs"></div>
+      <div id="chat-emoji-panel" class="hidden border-t border-slate-200 bg-white p-2.5 space-y-2">
+        <div class="flex flex-wrap gap-1.5 text-base">
+          <button type="button" onclick="insertChatEmoji('😀')">😀</button>
+          <button type="button" onclick="insertChatEmoji('😂')">😂</button>
+          <button type="button" onclick="insertChatEmoji('👍')">👍</button>
+          <button type="button" onclick="insertChatEmoji('🙏')">🙏</button>
+          <button type="button" onclick="insertChatEmoji('👌')">👌</button>
+          <button type="button" onclick="insertChatEmoji('🔥')">🔥</button>
+          <button type="button" onclick="insertChatEmoji('⚠️')">⚠️</button>
+          <button type="button" onclick="insertChatEmoji('✅')">✅</button>
+          <button type="button" onclick="insertChatEmoji('🛠️')">🛠️</button>
+          <button type="button" onclick="insertChatEmoji('⚡')">⚡</button>
+          <button type="button" onclick="insertChatEmoji('💧')">💧</button>
+        </div>
+        <div class="border-t border-slate-100 pt-1.5">
+          <p class="text-[10px] font-bold text-slate-400 mb-1">STIKER CEPAT:</p>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="sendChatMsg('STICKER', '🛠️ OTW Lokasi!')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">🛠️ OTW Lokasi!</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '✅ Pekerjaan Selesai')" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">✅ Pekerjaan Selesai</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '⚠️ Cek Link Pembelian')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">⚠️ Cek Link Pembelian</button>
+            <button type="button" onclick="sendChatMsg('STICKER', '👀 Mohon ACC Segera')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">👀 Mohon ACC Segera</button>
+          </div>
+        </div>
+      </div>
+      <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-1.5">
+        <button type="button" onclick="document.getElementById('chat-emoji-panel').classList.toggle('hidden')" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm">😊</button>
+        <input type="text" id="chat-input-text" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter') sendChatInput()" class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-600" />
+        <button type="button" onclick="sendChatInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Kirim</button>
+      </div>
+    </div>
+    <button type="button" onclick="toggleChatBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-4 py-3 shadow-xl flex items-center gap-2 text-xs font-bold transition">
+      <span>💬 Chat Tim</span>
+      <span id="chat-unread-badge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+    </button>
+  </div>
+
+  <script>
+
     const ALL_PROPERTIES = ['ALL', 'ARTHA SAMMARSA', 'GAHARU', 'KARTIKA', 'PERMATA'];
     const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -1034,28 +1122,95 @@ const period = document.getElementById('air-period').value;
 const harianList = airLogs.filter(function(r) { return r.period === period && r.jenisCatat === 'HARIAN'; });
 return harianList.reduce(function(sum, r) { return sum + (Number(r.kubik) || 0); }, 0);
 }
-function recalcAirPreview() {
-const mode = document.getElementById('air-jenis-catat') ? document.getElementById('air-jenis-catat').value : 'HARIAN';
-const awal = parseFloat(document.getElementById('air-awal').value) || 0;
-const akhir = parseFloat(document.getElementById('air-akhir').value) || 0;
-const tarif = parseFloat(document.getElementById('air-tarif').value) || 0;
-const batas = parseFloat(document.getElementById('air-batas-wajar').value) || 6;
-const kubik = akhir > awal ? (akhir - awal) : 0;
-if (mode === 'HARIAN') {
-const liveSebelum = getLiveAirTotalThisMonth();
-const liveBaru = liveSebelum + kubik;
-const isLeak = kubik > batas;
-document.getElementById('air-prev-kubik').innerHTML =
-(isLeak
-? '+' + fmtNum(kubik) + ' m³ ⚠️ LONJAKAN!'
-: '+' + fmtNum(kubik) + ' m³ (Normal ✓)') +
-'
-Total Live Bulan Ini: ' + fmtNum(liveBaru) + ' m³';
-} else {
-const estRp = hitungEstimasiPamJaya(kubik, tarif);
-document.getElementById('air-prev-kubik').innerText = fmtNum(kubik) + ' m³ (' + fmtRp(estRp) + ')';
-}
-}
+    function recalcAirPreview() {
+      const mode = document.getElementById('air-jenis-catat') ? document.getElementById('air-jenis-catat').value : 'HARIAN';
+      const awal = parseFloat(document.getElementById('air-awal').value) || 0;
+      const akhir = parseFloat(document.getElementById('air-akhir').value) || 0;
+      const tarif = parseFloat(document.getElementById('air-tarif').value) || 0;
+      const batas = parseFloat(document.getElementById('air-batas-wajar').value) || 6;
+      const kubik = akhir > awal ? (akhir - awal) : 0;
+
+      if (mode === 'HARIAN') {
+        const liveSebelum = getLiveAirTotalThisMonth();
+        const liveBaru = liveSebelum + kubik;
+        const isLeak = kubik > batas;
+        document.getElementById('air-prev-kubik').innerHTML =
+          (isLeak
+            ? '<span class="text-rose-600 font-extrabold">+' + fmtNum(kubik) + ' m³ ⚠️ LONJAKAN!</span>'
+            : '<span class="text-emerald-700">+' + fmtNum(kubik) + ' m³ (Normal ✓)</span>') +
+          '<br><span class="text-[11px] text-sky-800 font-bold">Total Live Bulan Ini: ' + fmtNum(liveBaru) + ' m³</span>';
+      } else {
+        const estRp = hitungEstimasiPamJaya(kubik, tarif);
+        document.getElementById('air-prev-kubik').innerText = fmtNum(kubik) + ' m³ (' + fmtRp(estRp) + ')';
+      }
+    }
+
+    function renderAirTable() {
+      const period = document.getElementById('air-period').value;
+      const list = airLogs.filter(function(r) { return r.period === period; });
+
+      if (airLogs.length > 0 && !document.getElementById('air-akhir').value) {
+        const lastAir = airLogs[airLogs.length - 1];
+        if (lastAir && lastAir.akhir > 0) {
+          document.getElementById('air-awal').value = lastAir.akhir;
+          recalcAirPreview();
+        }
+      }
+
+      let runningLiveKubik = 0;
+      let countFotoHarian = 0;
+      let totKubikBulanan = 0, totRpBulanan = 0;
+
+      const enrichedList = list.map(function(r) {
+        const isHarian = r.jenisCatat === 'HARIAN';
+        if (isHarian) {
+          runningLiveKubik += (Number(r.kubik) || 0);
+          countFotoHarian++;
+        } else {
+          totKubikBulanan += (Number(r.kubik) || 0);
+          totRpBulanan += (Number(r.total) || 0);
+        }
+        return Object.assign({}, r, { liveKumulatif: runningLiveKubik });
+      });
+
+      const rows = enrichedList.slice().reverse().map(function(r) {
+        const isHarian = r.jenisCatat === 'HARIAN';
+        const foto = r.photoUrl ? '<a href="' + r.photoUrl + '" target="_blank" class="text-sky-600 underline font-semibold">Lihat Foto</a>' : '-';
+        const modeBadge = isHarian
+          ? '<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">Foto Harian</span>'
+          : '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">Rekap Bulanan</span>';
+
+        const isLeak = r.statusCek && r.statusCek.indexOf('BOCOR') !== -1;
+        const statusHtml = isLeak
+          ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px] animate-pulse">' + r.statusCek + '</span>'
+          : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">' + (r.statusCek || 'Normal ✓') + '</span>';
+
+        const liveCol = isHarian
+          ? '<b class="text-sky-800 text-xs">' + fmtNum(r.liveKumulatif) + ' m³</b><br><span class="text-[10px] text-slate-500">Est: ' + fmtRp(hitungEstimasiPamJaya(r.liveKumulatif, 0)) + '</span>'
+          : '<b>' + fmtRp(r.total) + '</b>';
+
+        return [
+          '<b>' + r.timestamp + '</b><br>' + modeBadge + ' <span class="text-[10px] text-slate-400">(' + (r.catatanAdmin || '-') + ')</span>',
+          fmtNum(r.awal),
+          '<b>' + fmtNum(r.akhir) + '</b>',
+          '<b class="text-emerald-700">+' + fmtNum(r.kubik) + ' m³</b>',
+          liveCol,
+          statusHtml,
+          foto
+        ];
+      });
+
+      const box = document.getElementById('air-table-container'); box.innerHTML = '';
+      box.appendChild(buildTable(['Waktu & Teknisi', 'Awal (m³)', 'Akhir (m³)', 'Terpakai Hari Ini', 'Total Pemakaian Live', 'Status / Deteksi Bocor', 'Foto Meteran'], rows));
+
+      const displayKubik = totKubikBulanan > 0 ? totKubikBulanan : runningLiveKubik;
+      const displayRp = totRpBulanan > 0 ? totRpBulanan : hitungEstimasiPamJaya(runningLiveKubik, 0);
+
+      document.getElementById('stat-air-kubik').innerText = fmtNum(displayKubik) + ' m³';
+      document.getElementById('stat-air-days').innerText = 'Dari ' + countFotoHarian + 'x pencatatan foto teknisi';
+      document.getElementById('stat-air-rp').innerText = fmtRp(displayRp);
+    }
+
 function compressImageToBase64(file, callback) {
 if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
 const reader = new FileReader();
