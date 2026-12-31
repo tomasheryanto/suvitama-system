@@ -2213,62 +2213,67 @@ rowsHtml += '' +
 '';
 const opts = [item.opsi1, item.opsi2, item.opsi3].map(function(o) { return parseOptStr(o, item.hargaTermurah); }).filter(Boolean);
 const optLines = opts.map(function(o, oi) {
-const bg = o.isBest ? 'background:#dcfce7; color:#166534; font-weight:bold; padding:3px 6px; border-radius:4px;' : 'padding:2px 6px;';
-return '' + (oi + 1) + '. ' + o.merek + ' — ' + fmtRp(o.harga) + (o.isBest ? ' [REKOMENDASI TERMURAH ✓]' : '') + (o.link ? '
-' + o.link + '' : '') + '';
+  const bg = o.isBest ? 'background:#dcfce7; color:#166534; font-weight:bold; padding:3px 6px; border-radius:4px;' : 'padding:2px 6px;';
+  return '<div style="margin-bottom:4px; ' + bg + '">' + (oi + 1) + '. ' + o.merek + ' - ' + fmtRp(o.harga) + (o.isBest ? ' [REKOMENDASI TERMURAH √]' : '') + (o.link ? ' (<a href="' + o.link + '" target="_blank">' + o.link + '</a>)' : '') + '</div>';
 }).join('');
+
 let quoteCardsHtml = '';
 opts.forEach(function(o, oi) {
-if (!o.quoteUrl) return;
-const qData = imgMap[o.quoteUrl] || '';
-const isImg = qData.indexOf('data:image/') === 0;
-quoteCardsHtml += '' +
-'Penawaran ' + (oi + 1) + ': ' + o.merek + '' +
-(isImg ? '' : 'Dokumen PDF Penawaran:
-' + o.quoteUrl + '') +
-'';
+  if (!o.quoteUrl) return;
+  const qData = imgMap[o.quoteUrl] || '';
+  const isImg = qData.indexOf('data:image/') === 0;
+  quoteCardsHtml += '<div style="border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-top:6px;">' +
+    '<div style="font-weight:bold; font-size:11px; margin-bottom:4px;">Penawaran ' + (oi + 1) + ': ' + o.merek + '</div>' +
+    (isImg ? '<img src="' + qData + '" style="max-width:100%; max-height:320px; object-fit:contain;" />' : '<div style="font-size:11px;">Dokumen PDF Penawaran: <a href="' + o.quoteUrl + '" target="_blank">' + o.quoteUrl + '</a></div>') +
+  '</div>';
 });
+
 const b64 = item.photoUrl ? imgMap[item.photoUrl] : '';
-lampiranHtml += '' +
-'' + (idx + 1) + '. ' + item.namaBarang + ' (' + item.qty + ' ' + satLabel + ')' +
-'' +
-'Perbandingan 3 Harga Vendor / Link:' + optLines + '' +
-'' + (b64 && b64.indexOf('data:image/') === 0 ? '' : 'Foto barang') + '' +
-'' +
-(quoteCardsHtml ? 'Lampiran Surat Penawaran Vendor:' + quoteCardsHtml + '' : '') +
-'';
+lampiranHtml += '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:12px; page-break-inside:avoid;">' +
+  '<div style="font-weight:bold; font-size:12px; margin-bottom:6px;">' + (idx + 1) + '. ' + item.namaBarang + ' (' + item.qty + ' ' + satLabel + ')</div>' +
+  '<div style="font-size:11px; margin-bottom:6px;">' +
+    '<div style="font-weight:bold; margin-bottom:2px;">Perbandingan 3 Harga Vendor / Link:</div>' + optLines +
+  '</div>' +
+  (b64 && b64.indexOf('data:image/') === 0 ? '<div style="margin-top:8px;"><div style="font-size:11px; font-weight:bold; margin-bottom:4px;">Foto barang:</div><img src="' + b64 + '" style="max-width:260px; max-height:220px; border:1px solid #cbd5e1; border-radius:4px;" /></div>' : '') +
+  (quoteCardsHtml ? '<div style="margin-top:8px;"><div style="font-size:11px; font-weight:bold;">Lampiran Surat Penawaran Vendor:</div>' + quoteCardsHtml + '</div>' : '') +
+'</div>';
 });
+
 const win = window.open('', '_blank');
-win.document.write('Purchase Request - ' + fmtIndoDate(printDate) + '' +
-'body{font-family:"Times New Roman",serif;padding:24px;color:#000;font-size:11.5px;}' +
-'table.pr-tbl{width:100%;border-collapse:collapse;margin-top:10px;}' +
-'table.pr-tbl th, table.pr-tbl td{border:1px solid #000;padding:5px 6px;vertical-align:top;}' +
-'table.pr-tbl th{background:#f8fafc;font-weight:bold;text-align:center;}' +
-'.page-break{page-break-before:always;font-family:system-ui,sans-serif;}' +
-'@media print{.no-print{display:none;}}' +
-'' +
-'🖨️ Simpan / Cetak PDF (2 Halaman)' +
-'' + companyName.toUpperCase() + '' +
-'' +
-'Date: ' + fmtIndoDate(printDate) + '' +
-'Request Detail' +
-'Name: ' + reqName + '' +
-'Purpose: ' + purposeList + '' +
-'' +
-'' +
-'NoDescription of Goods / ServicesSpecificationGSQTYBrandDue DateDE Per UnitPriceBudgetary BalanceRemarks' +
-'' + rowsHtml +
-'GRAND TOTAL' + fmtRp(grandTotal) + '' +
-'' + sigBlockHtml +
-'' +
-'' + companyName.toUpperCase() + '' +
-'LAMPIRAN PENAWARAN 3 VENDOR & PERBANDINGAN HARGA' +
-'Tanggal Pengajuan: ' + fmtIndoDate(printDate) + ' • Pemohon: ' + reqName + ' • Keperluan: ' + purposeList + '' +
-lampiranHtml + sigBlockHtml +
-'');
+win.document.write('<!DOCTYPE html><html><head><title>Purchase Request - ' + fmtIndoDate(printDate) + '</title><style>' +
+  'body{font-family:"Times New Roman",serif;padding:24px;color:#000;font-size:11.5px;}' +
+  'table.pr-tbl{width:100%;border-collapse:collapse;margin-top:10px}' +
+  'table.pr-tbl th, table.pr-tbl td{border:1px solid #000;padding:5px 6px;vertical-align:top}' +
+  'table.pr-tbl th{background:#f8fafc;font-weight:bold;text-align:center}' +
+  '.page-break{page-break-before:always;font-family:system-ui,sans-serif}' +
+  '@media print{.no-print{display:none}}' +
+  '</style></head><body>' +
+  '<div class="no-print" style="text-align:right;margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Simpan / Cetak PDF (2 Halaman)</button></div>' +
+  '<div style="text-align:center;font-weight:bold;font-size:15px;">' + companyName.toUpperCase() + '</div>' +
+  '<div style="text-align:center;font-weight:bold;font-size:13px;text-decoration:underline;margin-bottom:12px;">PURCHASE REQUEST</div>' +
+  '<div style="margin-bottom:4px;"><strong>Date:</strong> ' + fmtIndoDate(printDate) + '</div>' +
+  '<div style="font-weight:bold;margin-top:6px;">Request Detail</div>' +
+  '<div>Name: ' + reqName + '</div>' +
+  '<div style="margin-bottom:8px;">Purpose: ' + purposeList + '</div>' +
+  '<table class="pr-tbl"><thead><tr>' +
+    '<th>No</th><th>Description of Goods / Services</th><th>Specification</th><th>GS</th><th>QTY</th><th>Brand</th><th>Due Date</th><th>DE Per Unit</th><th>Price</th><th>Budget</th>' +
+  '</tr></thead><tbody>' +
+    rowsHtml +
+    '<tr><td colspan="8" style="text-align:right;font-weight:bold;">GRAND TOTAL</td><td colspan="2" style="font-weight:bold;">' + fmtRp(grandTotal) + '</td></tr>' +
+  '</tbody></table>' +
+  sigBlockHtml +
+  '<div class="page-break">' +
+    '<div style="text-align:center;font-weight:bold;font-size:14px;margin-top:12px;">' + companyName.toUpperCase() + '</div>' +
+    '<div style="text-align:center;font-weight:bold;font-size:12px;margin-bottom:8px;">LAMPIRAN PENAWARAN 3 VENDOR & PERBANDINGAN HARGA</div>' +
+    '<div style="font-size:11px;margin-bottom:12px;text-align:center;">Tanggal Pengajuan: ' + fmtIndoDate(printDate) + ' &bull; Pemohon: ' + reqName + ' &bull; Keperluan: ' + purposeList + '</div>' +
+    lampiranHtml +
+    sigBlockHtml +
+  '</div>' +
+  '</body></html>');
 win.document.close();
 setTimeout(function() { win.print(); }, 600);
 }
+
         async function exportPurchasePdf() {
       const dFrom = document.getElementById('pr-filter-from').value;
       const dTo = document.getElementById('pr-filter-to').value;
